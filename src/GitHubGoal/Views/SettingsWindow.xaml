@@ -8,6 +8,15 @@
 
     <Grid x:Name="RootGrid" RowDefinitions="Auto,*">
 
+        <!-- Specular sweep, echoing GlassCard in the widget so the two windows read as
+             the same product rather than a custom card bolted onto a stock dialog.
+             Drawn first (behind the title bar and the scroll content) and never
+             hit-testable, so it cannot swallow clicks or dim the text above it. -->
+        <Border Grid.RowSpan="2"
+                CornerRadius="12"
+                IsHitTestVisible="False"
+                Background="{ThemeResource GlassSheenBrush}" />
+
         <!-- Custom caption strip: the window is frameless like the widget. -->
         <Grid x:Name="TitleBar"
               Grid.Row="0"
@@ -305,5 +314,14 @@
 
             </StackPanel>
         </ScrollViewer>
+
+        <!-- Rim light along the window's edge, matching GlassCard's treatment: the
+             antialiased curve sits just inside the hard window-region clip that gives
+             the window its rounded corners, so the seam between the two reads clean. -->
+        <Border Grid.RowSpan="2"
+                CornerRadius="12"
+                IsHitTestVisible="False"
+                BorderThickness="1"
+                BorderBrush="{ThemeResource GlassBorderBrush}" />
     </Grid>
 </Window>
