@@ -11,6 +11,9 @@ namespace GitHubGoal.Views;
 
 public sealed partial class SettingsWindow : Window
 {
+    private const int MinWidth = 360;
+    private const int MinHeight = 360;
+
     public SettingsWindow(SettingsViewModel viewModel)
     {
         ViewModel = viewModel;
@@ -31,9 +34,17 @@ public sealed partial class SettingsWindow : Window
 
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
 
+        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+
         // Matches SettingsCard's CornerRadius in XAML. See NativeWindow.ApplyRoundedRegion
         // for why the shape comes from a region rather than from DWM.
-        NativeWindow.ApplyRoundedRegion(WinRT.Interop.WindowNative.GetWindowHandle(this), 12);
+        NativeWindow.ApplyRoundedRegion(hwnd, 12);
+
+        // Below this width the NumberBox/ComboBox controls that sit at a fixed width next
+        // to their labels leave the labels no room at all; the ScrollViewer already
+        // absorbs vertical shrinkage, so the height floor only needs to keep the title
+        // bar and a sliver of the first card visible.
+        NativeWindow.EnforceMinimumSize(hwnd, MinWidth, MinHeight);
 
         if (MicaController.IsSupported())
         {

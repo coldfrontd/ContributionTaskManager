@@ -16,6 +16,7 @@ internal static class NativeWindow
     private const int WM_NCHITTEST = 0x0084;
     private const int WM_SIZE = 0x0005;
     private const int WM_DPICHANGED = 0x02E0;
+    private const int WM_GETMINMAXINFO = 0x0024;
 
     /// <summary>
     /// Non-client frame thickness. Zero means the client area covers the whole window,
@@ -39,12 +40,14 @@ internal static class NativeWindow
     private const int HTBOTTOMRIGHT = 17;
 
     private static readonly UIntPtr ResizeSubclassId = new(1);
+    private static readonly UIntPtr MinSizeSubclassId = new(2);
 
     /// <summary>
     /// Keeps subclass delegates alive for the lifetime of their window. Without this
     /// the GC would collect them and Windows would call into freed memory.
     /// </summary>
     private static readonly Dictionary<IntPtr, SubclassProc> ResizeSubclasses = [];
+    private static readonly Dictionary<IntPtr, SubclassProc> MinSizeSubclasses = [];
 
     private delegate IntPtr SubclassProc(
         IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam, UIntPtr subclassId, IntPtr refData);
@@ -227,6 +230,49 @@ internal static class NativeWindow
         }
     }
 
+    /// <summary>
+    /// Stops a window from being resized smaller than a size its own layout can survive.
+    ///
+    /// Nothing in WinUI enforces this — an AppWindow will happily shrink to a handful of
+    /// pixels, at which point fixed-width controls (a NumberBox, a row of buttons) eat
+    /// all the available space and squeeze the text next to them out from under the
+    /// window's rounded clip region, rather than the text wrapping or eliding. Below
+    /// this floor there is no font size or wrap setting that keeps everything readable,
+    /// so the floor itself is the fix.
+    /// </summary>
+    /// <param name="hwnd">Target window.</param>
+    /// <param name="minWidthLogical">Narrowest allowed width, in logical (96 DPI) pixels.</param>
+    /// <param name="minHeightLogical">Shortest allowed height, in logical (96 DPI) pixels.</param>
+    public static void EnforceMinimumSize(IntPtr hwnd, int minWidthLogical, int minHeightLogical)
+    {
+        var callback = new SubclassProc((h, msg, wParam, lParam, _, _) =>
+        {
+            if (msg == WM_GETMINMAXINFO)
+            {
+                // Windows fills this struct with its own defaults before the message
+                // reaches us; only the two track-size fields are overwritten.
+                var info = Marshal.PtrToStructure<MINMAXINFO>(lParam);
+                var scale = ScaleFor(h);
+
+                info.ptMinTrackSize = new POINT
+                {
+                    X = (int)Math.Round(minWidthLogical * scale),
+                    Y = (int)Math.Round(minHeightLogical * scale),
+                };
+
+                Marshal.StructureToPtr(info, lParam, fDeleteOld: false);
+                return IntPtr.Zero;
+            }
+
+            return DefSubclassProc(h, msg, wParam, lParam);
+        });
+
+        if (SetWindowSubclass(hwnd, callback, MinSizeSubclassId, IntPtr.Zero))
+        {
+            MinSizeSubclasses[hwnd] = callback;
+        }
+    }
+
     /// <summary>The work area (excludes the taskbar) of the monitor nearest a point.</summary>
     public static RECT WorkAreaForPoint(int x, int y)
     {
@@ -272,6 +318,16 @@ internal static class NativeWindow
     {
         public int X;
         public int Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MINMAXINFO
+    {
+        public POINT ptReserved;
+        public POINT ptMaxSize;
+        public POINT ptMaxPosition;
+        public POINT ptMinTrackSize;
+        public POINT ptMaxTrackSize;
     }
 
     [StructLayout(LayoutKind.Sequential)]

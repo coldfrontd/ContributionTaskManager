@@ -31,6 +31,15 @@ public sealed partial class MainWindow : Window
     /// </summary>
     private const int CardCornerRadius = 12;
 
+    /// <summary>
+    /// Floor for manual resizing, in logical pixels. Narrower than this and the sign-in
+    /// button row ("Continue with GitHub" + "Settings") no longer both fit; shorter and
+    /// the signed-in card's fixed row spacing starts overlapping.
+    /// </summary>
+    private const int MinWidth = 260;
+
+    private const int MinHeight = 190;
+
     private readonly ISettingsService _settings;
     private readonly UISettings _uiSettings = new();
 
@@ -116,6 +125,11 @@ public sealed partial class MainWindow : Window
         var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
 
         NativeWindow.EnableBorderlessResize(hwnd);
+
+        // Below this the header's three icon buttons and the sign-in button row no
+        // longer fit; smaller than that and text would be squeezed out from under the
+        // window's rounded clip rather than wrapping or eliding.
+        NativeWindow.EnforceMinimumSize(hwnd, MinWidth, MinHeight);
 
         // The shape comes from a window region, not from DWM: this machine class runs
         // Windows 10, where DWMWA_WINDOW_CORNER_PREFERENCE does nothing at all.
