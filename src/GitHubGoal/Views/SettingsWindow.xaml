@@ -304,14 +304,28 @@
                             BorderBrush="{ThemeResource DividerBrush}">
                         <StackPanel Spacing="14">
 
-                            <CheckBox Content="Always on top"
-                                      IsChecked="{x:Bind ViewModel.AlwaysOnTop, Mode=TwoWay}" />
+                            <!-- ToggleSwitch throughout rather than CheckBox: Reduce
+                                 Motion (Appearance, above) already uses one, and every
+                                 boolean setting in the app should read the same way
+                                 rather than mixing two different control idioms for the
+                                 same kind of choice. -->
+                            <ToggleSwitch Header="Always on top"
+                                          OnContent="On"
+                                          OffContent="Off"
+                                          IsOn="{x:Bind ViewModel.AlwaysOnTop, Mode=TwoWay}"
+                                          AutomationProperties.Name="Always on top" />
 
-                            <CheckBox Content="Launch at Windows startup"
-                                      IsChecked="{x:Bind ViewModel.LaunchAtStartup, Mode=TwoWay}" />
+                            <ToggleSwitch Header="Launch at Windows startup"
+                                          OnContent="On"
+                                          OffContent="Off"
+                                          IsOn="{x:Bind ViewModel.LaunchAtStartup, Mode=TwoWay}"
+                                          AutomationProperties.Name="Launch at Windows startup" />
 
-                            <CheckBox Content="Auto refresh"
-                                      IsChecked="{x:Bind ViewModel.AutoRefresh, Mode=TwoWay}" />
+                            <ToggleSwitch Header="Auto refresh"
+                                          OnContent="On"
+                                          OffContent="Off"
+                                          IsOn="{x:Bind ViewModel.AutoRefresh, Mode=TwoWay}"
+                                          AutomationProperties.Name="Auto refresh" />
 
                             <Grid ColumnDefinitions="*,Auto">
                                 <TextBlock Text="Refresh interval (minutes)"
