@@ -127,30 +127,37 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <!-- The headline: count, goal and percentage on one baseline. -->
-                        <Grid Grid.Row="0">
+                        <!-- The headline: count, goal and percentage on one baseline.
+                             Two real columns rather than an overlay: at 150%+ (a small
+                             goal, well exceeded) or at the window's narrow-resize floor,
+                             an overlay would have let PercentLabel draw on top of the
+                             count instead of the two ever contesting the same space. -->
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
                                 <TextBlock x:Name="CountLabel"
                                            Text="0"
                                            FontSize="42"
                                            FontWeight="SemiBold"
                                            LineHeight="46"
+                                           TextTrimming="CharacterEllipsis"
                                            Foreground="{ThemeResource TextPrimaryBrush}"
                                            AutomationProperties.Name="Contributions today" />
                                 <TextBlock Margin="7,0,0,7"
                                            VerticalAlignment="Bottom"
                                            FontSize="17"
                                            FontWeight="Medium"
+                                           TextTrimming="CharacterEllipsis"
                                            Foreground="{ThemeResource TextGoalBrush}"
                                            Text="{x:Bind ViewModel.GoalText, Mode=OneWay}" />
                             </StackPanel>
 
                             <TextBlock x:Name="PercentLabel"
-                                       HorizontalAlignment="Right"
+                                       Grid.Column="1"
+                                       Margin="6,0,0,7"
                                        VerticalAlignment="Bottom"
-                                       Margin="0,0,0,7"
                                        FontSize="15"
                                        FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"
                                        Text="0%"
                                        Foreground="{ThemeResource TextSecondaryBrush}" />
                         </Grid>
@@ -164,7 +171,7 @@
                         <!-- Progress bar. The fill is scaled rather than resized so the
                              animation runs on the composition thread. -->
                         <Border Grid.Row="2"
-                                Margin="0,13,0,0"
+                                Margin="0,9,0,0"
                                 Height="7"
                                 CornerRadius="3.5"
                                 Background="{ThemeResource TrackBrush}">
@@ -179,36 +186,48 @@
                             </Border>
                         </Border>
 
-                        <!-- Remaining / completed line, with the completion tick. -->
-                        <StackPanel Grid.Row="3"
-                                    Margin="0,11,0,0"
-                                    Orientation="Horizontal"
-                                    Spacing="5">
+                        <!-- Remaining / completed line, with the completion tick.
+                             A Grid rather than a horizontal StackPanel: a StackPanel
+                             measures its children with infinite available width, so
+                             TextTrimming on the label never actually had anything to
+                             trim against and long text simply overran the card. The
+                             Auto icon column plus a "*" text column gives the label a
+                             real width to ellipsize within. -->
+                        <Grid Grid.Row="3"
+                              Margin="0,8,0,0"
+                              ColumnDefinitions="Auto,*">
                             <FontIcon Glyph="&#xE73E;"
                                       FontSize="11"
                                       VerticalAlignment="Center"
                                       Foreground="{StaticResource AccentBrush}"
                                       Visibility="{x:Bind util:Show.When(ViewModel.IsGoalComplete), Mode=OneWay}" />
-                            <TextBlock FontSize="12"
+                            <TextBlock Grid.Column="1"
+                                       Margin="5,0,0,0"
+                                       FontSize="12"
                                        FontWeight="Medium"
+                                       TextTrimming="CharacterEllipsis"
                                        Foreground="{ThemeResource TextSecondaryBrush}"
                                        Text="{x:Bind ViewModel.RemainingText, Mode=OneWay}" />
-                        </StackPanel>
+                        </Grid>
 
-                        <!-- Footer: freshness, plus a warning dot when data is stale. -->
-                        <StackPanel Grid.Row="4"
-                                    Margin="0,7,0,0"
-                                    Orientation="Horizontal"
-                                    Spacing="5">
+                        <!-- Footer: freshness, plus a warning dot when data is stale.
+                             Same reasoning as the row above — a real column, not a
+                             StackPanel, so the trimming setter has an actual width to
+                             work against. -->
+                        <Grid Grid.Row="4"
+                              Margin="0,4,0,0"
+                              ColumnDefinitions="Auto,*">
                             <Ellipse Width="5" Height="5"
                                      VerticalAlignment="Center"
                                      Fill="#E3B341"
                                      Visibility="{x:Bind util:Show.When(ViewModel.HasWarning), Mode=OneWay}" />
-                            <TextBlock FontSize="11"
+                            <TextBlock Grid.Column="1"
+                                       Margin="5,0,0,0"
+                                       FontSize="11"
                                        TextTrimming="CharacterEllipsis"
                                        Foreground="{ThemeResource TextMutedBrush}"
                                        Text="{x:Bind ViewModel.UpdatedText, Mode=OneWay}" />
-                        </StackPanel>
+                        </Grid>
                     </Grid>
 
                     <!-- ================= signed-out / device flow ================= -->
