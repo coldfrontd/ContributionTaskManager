@@ -1,9 +1,13 @@
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitHubGoal.Core.Models;
 using GitHubGoal.Core.Services;
 
 namespace GitHubGoal.ViewModels;
+
+/// <summary>A tier as shown in the Settings comparison list, flagged if it is the active one.</summary>
+public sealed record PlanRow(PlanInfo Info, bool IsCurrent);
 
 /// <summary>
 /// Backs the Settings window. Every setter writes through to disk immediately and
@@ -107,8 +111,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     // --- subscription -----------------------------------------------------
 
-    /// <summary>The three tiers, for the comparison list in Settings.</summary>
-    public IReadOnlyList<PlanInfo> Plans => PlanCatalog.All;
+    /// <summary>
+    /// The three tiers, each flagged against the active one, so the comparison list can
+    /// highlight the row the user is actually on instead of showing three identical rows.
+    /// </summary>
+    public IReadOnlyList<PlanRow> Plans =>
+        PlanCatalog.All.Select(p => new PlanRow(p, p.Plan == CurrentPlan)).ToList();
 
     public SubscriptionPlan CurrentPlan => _entitlements.CurrentPlan;
 
@@ -167,6 +175,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(CurrentPlanName));
         OnPropertyChanged(nameof(CurrentPlanDescription));
         OnPropertyChanged(nameof(IsPaidPlan));
+        OnPropertyChanged(nameof(Plans));
         SettingsChanged?.Invoke();
     }
 
