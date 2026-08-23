@@ -42,10 +42,14 @@
 
                 <!-- ==================== Subscription ==================== -->
                 <StackPanel Spacing="8">
-                    <TextBlock Text="Subscription"
-                               FontSize="12"
-                               FontWeight="SemiBold"
-                               Foreground="{ThemeResource TextMutedBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE734;" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource TextMutedBrush}" />
+                        <TextBlock Text="Subscription"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{ThemeResource TextMutedBrush}" />
+                    </StackPanel>
 
                     <Border Padding="14"
                             CornerRadius="8"
@@ -122,10 +126,14 @@
 
                 <!-- ==================== GitHub ==================== -->
                 <StackPanel Spacing="8">
-                    <TextBlock Text="GitHub"
-                               FontSize="12"
-                               FontWeight="SemiBold"
-                               Foreground="{ThemeResource TextMutedBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE71B;" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource TextMutedBrush}" />
+                        <TextBlock Text="GitHub"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{ThemeResource TextMutedBrush}" />
+                    </StackPanel>
 
                     <Border Padding="14"
                             CornerRadius="8"
@@ -166,10 +174,14 @@
 
                 <!-- ==================== Daily goal ==================== -->
                 <StackPanel Spacing="8">
-                    <TextBlock Text="Daily goal"
-                               FontSize="12"
-                               FontWeight="SemiBold"
-                               Foreground="{ThemeResource TextMutedBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE73E;" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource TextMutedBrush}" />
+                        <TextBlock Text="Daily goal"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{ThemeResource TextMutedBrush}" />
+                    </StackPanel>
 
                     <Border Padding="14"
                             CornerRadius="8"
@@ -216,10 +228,14 @@
 
                 <!-- ==================== Appearance ==================== -->
                 <StackPanel Spacing="8">
-                    <TextBlock Text="Appearance"
-                               FontSize="12"
-                               FontWeight="SemiBold"
-                               Foreground="{ThemeResource TextMutedBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE790;" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource TextMutedBrush}" />
+                        <TextBlock Text="Appearance"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{ThemeResource TextMutedBrush}" />
+                    </StackPanel>
 
                     <Border Padding="14"
                             CornerRadius="8"
@@ -272,10 +288,14 @@
 
                 <!-- ==================== Behaviour ==================== -->
                 <StackPanel Spacing="8">
-                    <TextBlock Text="Behaviour"
-                               FontSize="12"
-                               FontWeight="SemiBold"
-                               Foreground="{ThemeResource TextMutedBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE713;" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource TextMutedBrush}" />
+                        <TextBlock Text="Behaviour"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{ThemeResource TextMutedBrush}" />
+                    </StackPanel>
 
                     <Border Padding="14"
                             CornerRadius="8"
