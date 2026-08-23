@@ -249,23 +249,25 @@
                                        Foreground="{ThemeResource TextMutedBrush}"
                                        Text="{x:Bind ViewModel.AuthStatus, Mode=OneWay, FallbackValue='Connect your GitHub account to track daily contributions.'}" />
 
-                            <!-- The device code, shown once GitHub issues one. -->
+                            <!-- The device code, shown once GitHub issues one. Stacked
+                                 vertically rather than side by side: a horizontal
+                                 StackPanel does not wrap, so at the window's narrow
+                                 resize floor the hyperlink's full sentence would have
+                                 nowhere to go but off the edge of the card. -->
                             <Border Padding="10,7"
                                     CornerRadius="8"
                                     Background="{ThemeResource TrackBrush}"
                                     BorderThickness="1"
                                     BorderBrush="{ThemeResource DividerBrush}"
                                     Visibility="{x:Bind util:Show.WhenPresent(ViewModel.UserCode), Mode=OneWay}">
-                                <StackPanel Orientation="Horizontal" Spacing="9">
-                                    <TextBlock VerticalAlignment="Center"
-                                               FontSize="17"
+                                <StackPanel Spacing="3">
+                                    <TextBlock FontSize="17"
                                                FontWeight="SemiBold"
                                                FontFamily="Consolas"
                                                IsTextSelectionEnabled="True"
                                                Foreground="{ThemeResource TextPrimaryBrush}"
                                                Text="{x:Bind ViewModel.UserCode, Mode=OneWay}" />
                                     <HyperlinkButton Padding="0"
-                                                     VerticalAlignment="Center"
                                                      FontSize="11.5"
                                                      Content="Open github.com/login/device"
                                                      Click="OnVerificationLinkClick" />
