@@ -153,13 +153,26 @@
                             BorderThickness="1"
                             BorderBrush="{ThemeResource DividerBrush}">
                         <StackPanel Spacing="12">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock VerticalAlignment="Center"
-                                           Margin="0,0,8,0"
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <!-- Connected/not-connected dot, same idea as the widget's
+                                     own stale-data warning dot: a colour at a glance is
+                                     faster to scan than reading the status line. -->
+                                <Ellipse Width="6" Height="6"
+                                         VerticalAlignment="Center"
+                                         Fill="{StaticResource AccentBrush}"
+                                         Visibility="{x:Bind util:Show.When(ViewModel.IsConnected), Mode=OneWay}" />
+                                <Ellipse Width="6" Height="6"
+                                         VerticalAlignment="Center"
+                                         Fill="#8C8C8C"
+                                         Visibility="{x:Bind util:Show.Unless(ViewModel.IsConnected), Mode=OneWay}" />
+
+                                <TextBlock Grid.Column="1"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0,8,0"
                                            FontSize="13"
                                            TextTrimming="CharacterEllipsis"
                                            Text="{x:Bind ViewModel.ConnectionStatus, Mode=OneWay}" />
-                                <Button Grid.Column="1"
+                                <Button Grid.Column="2"
                                         Content="Disconnect"
                                         FontSize="12"
                                         CornerRadius="6"
