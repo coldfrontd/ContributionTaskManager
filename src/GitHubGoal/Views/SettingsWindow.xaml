@@ -126,7 +126,9 @@
                         <StackPanel Spacing="12">
                             <Grid ColumnDefinitions="*,Auto">
                                 <TextBlock VerticalAlignment="Center"
+                                           Margin="0,0,8,0"
                                            FontSize="13"
+                                           TextTrimming="CharacterEllipsis"
                                            Text="{x:Bind ViewModel.ConnectionStatus, Mode=OneWay}" />
                                 <Button Grid.Column="1"
                                         Content="Disconnect"
@@ -166,9 +168,10 @@
                             BorderThickness="1"
                             BorderBrush="{ThemeResource DividerBrush}">
                         <Grid ColumnDefinitions="*,Auto">
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Contributions per day" FontSize="13" />
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                                <TextBlock Text="Contributions per day" FontSize="13" TextWrapping="Wrap" />
                                 <TextBlock FontSize="11"
+                                           TextWrapping="Wrap"
                                            Foreground="{ThemeResource TextMutedBrush}"
                                            Text="Pick a preset or type any number." />
                             </StackPanel>
@@ -217,7 +220,7 @@
                         <StackPanel Spacing="14">
 
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="Theme" FontSize="13" VerticalAlignment="Center" />
+                                <TextBlock Text="Theme" FontSize="13" Margin="0,0,10,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                 <ComboBox Grid.Column="1"
                                           Width="140"
                                           SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}"
@@ -229,7 +232,7 @@
                             </Grid>
 
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="Accent" FontSize="13" VerticalAlignment="Center" />
+                                <TextBlock Text="Accent" FontSize="13" Margin="0,0,10,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                 <ComboBox Grid.Column="1"
                                           Width="140"
                                           SelectedIndex="{x:Bind ViewModel.AccentIndex, Mode=TwoWay}"
@@ -284,6 +287,8 @@
                             <Grid ColumnDefinitions="*,Auto">
                                 <TextBlock Text="Refresh interval (minutes)"
                                            FontSize="13"
+                                           Margin="0,0,10,0"
+                                           TextWrapping="Wrap"
                                            VerticalAlignment="Center" />
                                 <NumberBox Grid.Column="1"
                                            Width="118"
