@@ -187,15 +187,23 @@
                                            Text="{x:Bind ViewModel.GoalText, Mode=OneWay}" />
                             </StackPanel>
 
-                            <TextBlock x:Name="PercentLabel"
-                                       Grid.Column="1"
-                                       Margin="6,0,0,7"
-                                       VerticalAlignment="Bottom"
-                                       FontSize="15"
-                                       FontWeight="SemiBold"
-                                       TextTrimming="CharacterEllipsis"
-                                       Text="0%"
-                                       Foreground="{ThemeResource TextSecondaryBrush}" />
+                            <!-- The percentage as a small accent-tinted badge rather than
+                                 plain text, so the one number most worth a glance carries
+                                 some colour instead of matching everything else on the
+                                 card. -->
+                            <Border Grid.Column="1"
+                                    Margin="6,0,0,4"
+                                    VerticalAlignment="Bottom"
+                                    Padding="7,3"
+                                    CornerRadius="9"
+                                    Background="{StaticResource AccentWashBrush}">
+                                <TextBlock x:Name="PercentLabel"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"
+                                           Text="0%"
+                                           Foreground="{StaticResource AccentBrightBrush}" />
+                            </Border>
                         </Grid>
 
                         <TextBlock Grid.Row="1"

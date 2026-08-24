@@ -87,6 +87,11 @@
     <Color x:Key="AccentBrightColor">#3FB950</Color>
 
     <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentBrightBrush" Color="{StaticResource AccentBrightColor}" />
+
+    <!-- Soft accent-tinted fill for the percentage badge - a wash of colour rather
+         than a solid block, so it reads as a highlight and not another button. -->
+    <SolidColorBrush x:Key="AccentWashBrush" Color="#282EA043" />
 
     <LinearGradientBrush x:Key="ProgressFillBrush" StartPoint="0,0" EndPoint="1,0.6">
         <GradientStop Offset="0" Color="#2EA043" />
