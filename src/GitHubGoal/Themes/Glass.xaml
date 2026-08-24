@@ -99,6 +99,57 @@
         <GradientStop Offset="1" Color="#56D364" />
     </LinearGradientBrush>
 
+    <!-- One dot in the Settings "mini screen" position picker. Reuses the same
+         transparent-button-plus-fading-overlay idea as GlassIconButtonStyle, just
+         smaller and with a dot instead of a glyph, so all nine spots read as points on
+         a miniature monitor rather than nine separate labelled buttons. -->
+    <Style x:Key="PositionDotButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Width" Value="26" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Root" Background="Transparent" CornerRadius="13">
+                        <Border x:Name="Overlay"
+                                CornerRadius="13"
+                                Opacity="0"
+                                Background="{ThemeResource HoverOverlayBrush}" />
+
+                        <Ellipse Width="7" Height="7" Fill="{StaticResource AccentBrush}" Opacity="0.6" />
+
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+
+                                <VisualState x:Name="PointerOver">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Overlay"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </VisualState>
+
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Overlay"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.05" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Glassy circular button for the header actions. -->
     <Style x:Key="GlassIconButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent" />

@@ -371,6 +371,55 @@
                     </Border>
                 </StackPanel>
 
+                <!-- ==================== Position ==================== -->
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE7F4;" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource TextMutedBrush}" />
+                        <TextBlock Text="Position"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{ThemeResource TextMutedBrush}" />
+                    </StackPanel>
+
+                    <Border Padding="14"
+                            CornerRadius="8"
+                            Background="{ThemeResource TrackBrush}"
+                            BorderThickness="1"
+                            BorderBrush="{ThemeResource DividerBrush}">
+                        <StackPanel Spacing="10">
+                            <TextBlock FontSize="12"
+                                       TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextMutedBrush}"
+                                       Text="Snap the widget to a spot on the current screen." />
+
+                            <!-- A miniature screen: one dot per preset, arranged in the
+                                 same 3x3 layout it will land in, so picking a spot is a
+                                 direct "click where on screen" rather than reading nine
+                                 labelled buttons in a row. -->
+                            <Border Height="88"
+                                    CornerRadius="6"
+                                    Background="{ThemeResource DividerBrush}"
+                                    BorderThickness="1"
+                                    BorderBrush="{ThemeResource DividerBrush}">
+                                <Grid Margin="6" RowDefinitions="*,*,*" ColumnDefinitions="*,*,*">
+                                    <Button Grid.Row="0" Grid.Column="0" Style="{StaticResource PositionDotButtonStyle}" Tag="TopLeft" Click="OnPositionClick" AutomationProperties.Name="Move widget to top left" ToolTipService.ToolTip="Top left" />
+                                    <Button Grid.Row="0" Grid.Column="1" Style="{StaticResource PositionDotButtonStyle}" Tag="TopCenter" Click="OnPositionClick" AutomationProperties.Name="Move widget to top centre" ToolTipService.ToolTip="Top centre" />
+                                    <Button Grid.Row="0" Grid.Column="2" Style="{StaticResource PositionDotButtonStyle}" Tag="TopRight" Click="OnPositionClick" AutomationProperties.Name="Move widget to top right" ToolTipService.ToolTip="Top right" />
+
+                                    <Button Grid.Row="1" Grid.Column="0" Style="{StaticResource PositionDotButtonStyle}" Tag="MiddleLeft" Click="OnPositionClick" AutomationProperties.Name="Move widget to middle left" ToolTipService.ToolTip="Middle left" />
+                                    <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource PositionDotButtonStyle}" Tag="Center" Click="OnPositionClick" AutomationProperties.Name="Move widget to centre" ToolTipService.ToolTip="Centre" />
+                                    <Button Grid.Row="1" Grid.Column="2" Style="{StaticResource PositionDotButtonStyle}" Tag="MiddleRight" Click="OnPositionClick" AutomationProperties.Name="Move widget to middle right" ToolTipService.ToolTip="Middle right" />
+
+                                    <Button Grid.Row="2" Grid.Column="0" Style="{StaticResource PositionDotButtonStyle}" Tag="BottomLeft" Click="OnPositionClick" AutomationProperties.Name="Move widget to bottom left" ToolTipService.ToolTip="Bottom left" />
+                                    <Button Grid.Row="2" Grid.Column="1" Style="{StaticResource PositionDotButtonStyle}" Tag="BottomCenter" Click="OnPositionClick" AutomationProperties.Name="Move widget to bottom centre" ToolTipService.ToolTip="Bottom centre" />
+                                    <Button Grid.Row="2" Grid.Column="2" Style="{StaticResource PositionDotButtonStyle}" Tag="BottomRight" Click="OnPositionClick" AutomationProperties.Name="Move widget to bottom right" ToolTipService.ToolTip="Bottom right" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
             </StackPanel>
         </ScrollViewer>
 

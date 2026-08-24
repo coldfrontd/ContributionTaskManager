@@ -1,3 +1,4 @@
+using GitHubGoal.Core.Models;
 using GitHubGoal.Interop;
 using GitHubGoal.ViewModels;
 using Microsoft.UI.Composition.SystemBackdrops;
@@ -83,6 +84,14 @@ public sealed partial class SettingsWindow : Window
         if (sender is Button { Content: int preset })
         {
             ViewModel.DailyGoal = preset;
+        }
+    }
+
+    private void OnPositionClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string tag } && Enum.TryParse<ScreenPosition>(tag, out var position))
+        {
+            ViewModel.RequestMove(position);
         }
     }
 
