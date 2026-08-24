@@ -219,6 +219,26 @@
                                 <Border.RenderTransform>
                                     <ScaleTransform x:Name="ProgressScale" ScaleX="0" />
                                 </Border.RenderTransform>
+
+                                <!-- Gloss highlight along the top half, so the fill reads
+                                     as a rounded glass pill rather than a flat colour
+                                     strip. Inset slightly and never hit-testable, so it
+                                     cannot peek past the pill's rounded ends or intercept
+                                     clicks. Border does not clip its own children to
+                                     CornerRadius, hence the inset rather than relying on
+                                     the parent's rounding. -->
+                                <Rectangle Height="3"
+                                           Margin="2,0,2,0"
+                                           VerticalAlignment="Top"
+                                           RadiusX="1.5" RadiusY="1.5"
+                                           IsHitTestVisible="False">
+                                    <Rectangle.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Offset="0" Color="#4DFFFFFF" />
+                                            <GradientStop Offset="1" Color="#00FFFFFF" />
+                                        </LinearGradientBrush>
+                                    </Rectangle.Fill>
+                                </Rectangle>
                             </Border>
                         </Border>
 
