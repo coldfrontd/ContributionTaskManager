@@ -14,6 +14,42 @@
                 BorderThickness="0">
 
             <Grid>
+                <!-- Contribution-graph motif, echoing the app's own icon: a faint field
+                     of squares tucked into the corner, purely decorative and never
+                     hit-testable. Ties the card's background to what it actually tracks
+                     instead of being an unrelated abstract glass panel. Opacity values
+                     stand in for GitHub's own five-level contribution scale. -->
+                <StackPanel HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom"
+                            Margin="0,0,12,12"
+                            IsHitTestVisible="False"
+                            Spacing="3">
+                    <StackPanel Orientation="Horizontal" Spacing="3">
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.06" />
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.28" />
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.14" />
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.36" />
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.08" />
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.20" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="3">
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.20" />
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.08" />
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.32" />
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.14" />
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.06" />
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.24" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="3">
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.10" />
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.30" />
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.06" />
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.18" />
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.34" />
+                        <Rectangle Width="6" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" Opacity="0.12" />
+                    </StackPanel>
+                </StackPanel>
+
                 <!-- Specular sweep. Sits above the tint, below the content, and is
                      never hit-testable so it cannot swallow clicks. -->
                 <Border CornerRadius="12"
