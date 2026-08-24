@@ -9,11 +9,14 @@
         <ResourceDictionary x:Key="Default">
 
             <!-- The card tint that sits over the acrylic backdrop. Kept low so the
-                 desktop still reads through; the sheen below supplies the "glass". -->
+                 desktop still reads through; the sheen below supplies the "glass".
+                 Fades from a neutral highlight at the top-left toward a faint GitHub
+                 green at the bottom-right, so the card has a colour identity of its
+                 own at rest instead of reading as plain grey glass. -->
             <LinearGradientBrush x:Key="GlassCardBrush" StartPoint="0,0" EndPoint="0.85,1">
                 <GradientStop Offset="0" Color="#1FFFFFFF" />
-                <GradientStop Offset="0.45" Color="#0DFFFFFF" />
-                <GradientStop Offset="1" Color="#08FFFFFF" />
+                <GradientStop Offset="0.45" Color="#12FFFFFF" />
+                <GradientStop Offset="1" Color="#1F2EA043" />
             </LinearGradientBrush>
 
             <!-- Rim light: brightest along the top edge, fading down the sides. -->
@@ -48,7 +51,7 @@
             <LinearGradientBrush x:Key="GlassCardBrush" StartPoint="0,0" EndPoint="0.85,1">
                 <GradientStop Offset="0" Color="#B8FFFFFF" />
                 <GradientStop Offset="0.45" Color="#8CFFFFFF" />
-                <GradientStop Offset="1" Color="#70FFFFFF" />
+                <GradientStop Offset="1" Color="#4C2EA043" />
             </LinearGradientBrush>
 
             <LinearGradientBrush x:Key="GlassBorderBrush" StartPoint="0.1,0" EndPoint="0.9,1">
