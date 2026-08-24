@@ -59,6 +59,16 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// <summary>Raised after any setting is persisted.</summary>
     public event Action? SettingsChanged;
 
+    /// <summary>Raised when the user picks a preset spot for the widget in the position grid.</summary>
+    public event Action<ScreenPosition>? MoveWidgetRequested;
+
+    /// <summary>
+    /// Not a persisted setting - the widget moves immediately and remembers where it
+    /// landed the same way a manual drag does, so there is nothing here to write
+    /// through to <see cref="AppSettings"/>.
+    /// </summary>
+    public void RequestMove(ScreenPosition position) => MoveWidgetRequested?.Invoke(position);
+
     public IReadOnlyList<int> GoalPresets => AppSettings.GoalPresets;
 
     [ObservableProperty]

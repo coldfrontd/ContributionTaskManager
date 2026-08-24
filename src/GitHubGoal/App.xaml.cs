@@ -1,3 +1,4 @@
+using GitHubGoal.Core.Models;
 using GitHubGoal.Core.Services;
 using GitHubGoal.Interop;
 using GitHubGoal.ViewModels;
@@ -183,16 +184,20 @@ public partial class App : Application
         _settingsWindow = new SettingsWindow(viewModel);
 
         viewModel.SettingsChanged += OnSettingsChanged;
+        viewModel.MoveWidgetRequested += OnMoveWidgetRequested;
 
         _settingsWindow.Closed += (_, _) =>
         {
             viewModel.SettingsChanged -= OnSettingsChanged;
+            viewModel.MoveWidgetRequested -= OnMoveWidgetRequested;
             viewModel.Dispose();
             _settingsWindow = null;
         };
 
         _settingsWindow.Activate();
     }
+
+    private void OnMoveWidgetRequested(ScreenPosition position) => _window?.MoveTo(position);
 
     private void OnSettingsChanged()
     {

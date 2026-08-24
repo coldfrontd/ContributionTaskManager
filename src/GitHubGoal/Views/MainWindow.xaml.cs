@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using GitHubGoal.Core.Models;
 using GitHubGoal.Core.Services;
+using GitHubGoal.Core.Utilities;
 using GitHubGoal.Interop;
 using GitHubGoal.ViewModels;
 using Microsoft.UI;
@@ -236,6 +237,28 @@ public sealed partial class MainWindow : Window
 
     private double GetScaleFactor() =>
         NativeWindow.ScaleFor(WinRT.Interop.WindowNative.GetWindowHandle(this));
+
+    /// <summary>
+    /// Snaps the widget to one of the nine preset spots on whichever monitor it is
+    /// currently on, and remembers the new spot the same way a manual drag would.
+    /// </summary>
+    public void MoveTo(ScreenPosition position)
+    {
+        var width = AppWindow.Size.Width;
+        var height = AppWindow.Size.Height;
+
+        // The monitor the window's centre is on, not always the primary one - matters
+        // once the widget has been dragged onto a second display.
+        var centerX = AppWindow.Position.X + (width / 2);
+        var centerY = AppWindow.Position.Y + (height / 2);
+        var work = NativeWindow.WorkAreaForPoint(centerX, centerY);
+
+        var (x, y) = ScreenPositioning.Compute(
+            position, work.Left, work.Top, work.Right, work.Bottom, width, height, margin: 24);
+
+        AppWindow.Move(new PointInt32(x, y));
+        SavePlacement();
+    }
 
     private void SavePlacement()
     {
