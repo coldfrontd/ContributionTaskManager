@@ -94,12 +94,16 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <!-- Avatar, falling back to a person glyph before sign-in. -->
+                        <!-- Avatar, falling back to a person glyph before sign-in. A thin
+                             accent ring gives the header its one branded touch, echoing
+                             the same green used everywhere else on the card. -->
                         <Border Grid.Column="0"
                                 Width="22" Height="22"
                                 CornerRadius="11"
                                 VerticalAlignment="Center"
-                                Background="{ThemeResource TrackBrush}">
+                                Background="{ThemeResource TrackBrush}"
+                                BorderThickness="1.25"
+                                BorderBrush="{StaticResource AccentBrush}">
                             <Grid>
                                 <FontIcon Glyph="&#xE77B;"
                                           FontSize="12"
