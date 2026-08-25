@@ -36,30 +36,35 @@ dotnet build src\GitHubGoal\GitHubGoal.csproj -c Release
 .\src\GitHubGoal\bin\Release\net8.0-windows10.0.19041.0\win-x64\GitHubGoal.exe
 ```
 
-### 2. Create a GitHub OAuth App (one time, per build)
+### 2. GitHub sign-in works out of the box
 
-The widget signs in with GitHub's **device flow**, which needs a client ID but *no
-client secret* — the right choice for a desktop app, since a secret shipped inside a
-binary is not a secret. A client ID is not a secret either, so it is fine to bake one
-into the build or set it once via an environment variable — end users then never see a
-setup step at all; they just click **Continue with GitHub**.
+The widget ships with a working Client ID already compiled in
+(`GitHubOAuthConfig.DefaultClientId`), for the **ContributionTaskManager** OAuth App
+registered under the ContributionTask organisation with Device Flow enabled. Nothing to
+set up — clone, build, run, click **Continue with GitHub**.
 
-1. Go to **github.com → Settings → Developer settings → OAuth Apps → New OAuth App**
+Sign-in uses GitHub's **device flow**, which needs a client ID but *no client secret* —
+the right choice for a desktop app, since a secret shipped inside a binary is not a
+secret. A client ID is not a secret either, which is why it is safe to commit compiled
+in rather than kept out of source control.
+
+To point a build at a **different** OAuth App instead (your own fork, a white-label
+build, testing against a separate app):
+
+1. Go to **github.com (or an organisation's) → Settings → Developer settings → OAuth
+   Apps → New OAuth App**
 2. Fill in any name and homepage URL (they are not used by the device flow)
 3. After creating it, tick **Enable Device Flow** and save
 4. Copy the **Client ID**
 
-Then give the app that ID in *either* of these ways:
+Then give the app that ID in *either* of these ways, without touching
+`DefaultClientId`:
 
 - Set the environment variable `GITHUBGOAL_OAUTH_CLIENT_ID` (System Properties →
   Environment Variables, or `setx GITHUBGOAL_OAUTH_CLIENT_ID "Iv1...."`) — picked up
-  automatically, no rebuild needed, and it is what most people should use.
-- Or hardcode it as `GitHubOAuthConfig.DefaultClientId` in
-  `src/GitHubGoal.Core/Services/GitHubOAuthConfig.cs` before building — for a build you
-  intend to hand to someone else, so it works for them with nothing to configure.
-
-Settings (⚙ → GitHub) still has a Client ID field; anything typed there overrides both
-of the above, but it is now optional rather than a required first step.
+  automatically, no rebuild needed.
+- Or paste it into Settings (⚙ → GitHub) at runtime — overrides both the environment
+  variable and the compiled-in default, per user, with no rebuild either.
 
 ### 3. Connect
 

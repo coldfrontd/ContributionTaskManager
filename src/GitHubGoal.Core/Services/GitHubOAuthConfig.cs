@@ -13,11 +13,13 @@ namespace GitHubGoal.Core.Services;
 public static class GitHubOAuthConfig
 {
     /// <summary>
-    /// Baked into the build. Left blank until a GitHub OAuth App has been registered
-    /// for this app (github.com/settings/developers, with "Enable Device Flow"
-    /// checked) — see the project README for the one-time steps.
+    /// Baked into the build. This is the Client ID for the "ContributionTaskManager"
+    /// OAuth App registered under the ContributionTask organisation, with Device Flow
+    /// enabled — see the project README for how to point a build at a different app
+    /// instead. Not a secret: GitHub's own device-flow docs publish example Client IDs,
+    /// since the flow needs no client secret at all.
     /// </summary>
-    public const string DefaultClientId = "";
+    public const string DefaultClientId = "Ov23li2GmYDxeZ9e65eB";
 
     /// <summary>
     /// Overrides <see cref="DefaultClientId"/> without a rebuild — useful for pointing
