@@ -1,3 +1,4 @@
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitHubGoal.Core.Models;
@@ -6,6 +7,13 @@ using GitHubGoal.Core.Utilities;
 using Microsoft.UI.Dispatching;
 
 namespace GitHubGoal.ViewModels;
+
+/// <summary>
+/// One week of the heatmap, wrapping a plain <c>IReadOnlyList&lt;HeatmapCell&gt;</c> so
+/// the nested ItemsControl in XAML has a concrete x:DataType to bind against — WinUI's
+/// x:Bind does not have a clean syntax for a bare generic collection interface type.
+/// </summary>
+public sealed record HeatmapColumn(IReadOnlyList<HeatmapCell> Cells);
 
 /// <summary>
 /// Drives the widget. Holds no networking of its own — everything goes through
@@ -97,11 +105,20 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     // --- Plus: streak and the recent-weeks calendar ------------------------
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StreakText))]
     private int _streak;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsPlusExtras))]
-    private IReadOnlyList<IReadOnlyList<HeatmapCell>>? _heatmapColumns;
+    private IReadOnlyList<HeatmapColumn>? _heatmapColumns;
+
+    /// <summary>The streak line's text, phrased for both the everyday and the zero case.</summary>
+    public string StreakText => Streak switch
+    {
+        0 => "No active streak",
+        1 => "1 day streak",
+        _ => $"{Streak} day streak",
+    };
 
     /// <summary>
     /// True once a refresh has actually fetched calendar data — not just "the plan
@@ -211,7 +228,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 if (includeCalendar && _contributions.RecentCalendar is { } calendar)
                 {
                     Streak = GoalStreak.Compute(calendar, Goal, snapshot.LocalDate);
-                    HeatmapColumns = ContributionHeatmap.Build(calendar, snapshot.LocalDate);
+                    HeatmapColumns = ContributionHeatmap.Build(calendar, snapshot.LocalDate)
+                        .Select(column => new HeatmapColumn(column))
+                        .ToList();
                 }
                 else
                 {

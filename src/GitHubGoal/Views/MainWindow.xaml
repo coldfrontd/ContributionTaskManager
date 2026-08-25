@@ -3,7 +3,9 @@
     x:Class="GitHubGoal.Views.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:util="using:GitHubGoal.Utilities">
+    xmlns:util="using:GitHubGoal.Utilities"
+    xmlns:models="using:GitHubGoal.Core.Models"
+    xmlns:vm="using:GitHubGoal.ViewModels">
 
     <Grid x:Name="RootGrid">
 
@@ -165,6 +167,8 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <!-- The headline: count, goal and percentage on one baseline.
@@ -278,12 +282,70 @@
                                        Text="{x:Bind ViewModel.RemainingText, Mode=OneWay}" />
                         </Grid>
 
+                        <!-- ================= Plus: streak + recent-weeks calendar =================
+                             Only rendered once a refresh has actually fetched the data — see
+                             ShowsPlusExtras — so a Free account never sees so much as an empty
+                             placeholder for a feature it does not have. -->
+                        <Grid Grid.Row="4"
+                              Margin="0,6,0,0"
+                              ColumnDefinitions="Auto,*"
+                              Visibility="{x:Bind util:Show.When(ViewModel.ShowsPlusExtras), Mode=OneWay}">
+                            <FontIcon Glyph="&#xE734;"
+                                      FontSize="10"
+                                      VerticalAlignment="Center"
+                                      Foreground="{StaticResource AccentBrush}" />
+                            <TextBlock Grid.Column="1"
+                                       Margin="5,0,0,0"
+                                       FontSize="11"
+                                       FontWeight="Medium"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{ThemeResource TextSecondaryBrush}"
+                                       Text="{x:Bind ViewModel.StreakText, Mode=OneWay}" />
+                        </Grid>
+
+                        <!-- Weeks left to right, Sunday-to-Saturday top to bottom — the same
+                             layout GitHub's own profile calendar uses. The outer ItemsControl
+                             lays out columns, each column's own ItemsControl lays out that
+                             week's 7 days; HeatmapColumn only exists so the inner template has
+                             a concrete x:DataType to bind against. Cells are deliberately
+                             smaller than a full-size profile calendar's — this is a widget, not
+                             a page, and the window only grows as tall as this section needs. -->
+                        <ItemsControl Grid.Row="5"
+                                      Margin="0,4,0,0"
+                                      Visibility="{x:Bind util:Show.When(ViewModel.ShowsPlusExtras), Mode=OneWay}"
+                                      ItemsSource="{x:Bind ViewModel.HeatmapColumns, Mode=OneWay}"
+                                      AutomationProperties.Name="Recent contribution calendar">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HeatmapColumn">
+                                    <ItemsControl ItemsSource="{x:Bind Cells}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Vertical" Spacing="1" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="models:HeatmapCell">
+                                                <Rectangle Width="6" Height="6"
+                                                           RadiusX="1.5" RadiusY="1.5"
+                                                           Fill="{x:Bind util:Show.HeatmapCellBrush(Date, Level), Mode=OneWay}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
                         <!-- Footer: freshness, plus a warning dot when data is stale.
-                             Same reasoning as the row above — a real column, not a
+                             Same reasoning as the headline rows above — a real column, not a
                              StackPanel, so the trimming setter has an actual width to
                              work against. -->
-                        <Grid Grid.Row="4"
-                              Margin="0,4,0,0"
+                        <Grid Grid.Row="6"
+                              Margin="0,6,0,0"
                               ColumnDefinitions="Auto,*">
                             <Ellipse Width="5" Height="5"
                                      VerticalAlignment="Center"
