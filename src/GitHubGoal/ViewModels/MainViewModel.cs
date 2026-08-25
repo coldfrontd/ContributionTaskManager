@@ -17,6 +17,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly IGitHubAuthService _auth;
     private readonly ICredentialService _credentials;
     private readonly ISettingsService _settings;
+    private readonly IEntitlementService _entitlements;
     private readonly DispatcherQueue _dispatcher;
 
     private readonly DispatcherQueueTimer _refreshTimer;
@@ -32,12 +33,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         IGitHubAuthService auth,
         ICredentialService credentials,
         ISettingsService settings,
+        IEntitlementService entitlements,
         DispatcherQueue dispatcher)
     {
         _contributions = contributions;
         _auth = auth;
         _credentials = credentials;
         _settings = settings;
+        _entitlements = entitlements;
         _dispatcher = dispatcher;
 
         _goal = settings.Current.DailyGoal;
@@ -50,6 +53,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _clockTimer.Interval = TimeSpan.FromSeconds(20);
         _clockTimer.Tick += (_, _) => OnPropertyChanged(nameof(UpdatedText));
         _clockTimer.Start();
+
+        // Activating or removing a licence should show or hide the streak/calendar
+        // immediately, not wait for the next scheduled refresh.
+        _entitlements.PlanChanged += OnPlanChanged;
 
         ApplySettings();
     }
@@ -67,7 +74,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private int _goal = 10;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsWidgetContent))]
+    [NotifyPropertyChangedFor(nameof(ShowsWidgetContent), nameof(ShowsPlusExtras))]
     private bool _isSignedIn;
 
     [ObservableProperty]
@@ -86,6 +93,24 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private string? _avatarUrl;
+
+    // --- Plus: streak and the recent-weeks calendar ------------------------
+
+    [ObservableProperty]
+    private int _streak;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsPlusExtras))]
+    private IReadOnlyList<IReadOnlyList<HeatmapCell>>? _heatmapColumns;
+
+    /// <summary>
+    /// True once a refresh has actually fetched calendar data — not just "the plan
+    /// allows it" — so the streak/calendar section cannot flash into view empty for the
+    /// instant between sign-in completing and the first extended refresh landing.
+    /// </summary>
+    public bool ShowsPlusExtras => IsSignedIn && HeatmapColumns is not null;
+
+    public bool IsPlusEntitled => _entitlements.Has(PlanFeature.Streak) || _entitlements.Has(PlanFeature.ContributionCalendar);
 
     // --- device-flow sign-in ---------------------------------------------
 
@@ -174,13 +199,25 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         try
         {
             var wasComplete = Progress.IsComplete;
-            var result = await _contributions.RefreshAsync(_refreshCts.Token).ConfigureAwait(true);
+            var includeCalendar = IsPlusEntitled;
+            var result = await _contributions.RefreshAsync(includeCalendar, _refreshCts.Token).ConfigureAwait(true);
 
             if (result.Snapshot is { } snapshot)
             {
                 Count = snapshot.Count;
                 _lastUpdatedAt = snapshot.FetchedAt;
                 IsStale = snapshot.IsStale;
+
+                if (includeCalendar && _contributions.RecentCalendar is { } calendar)
+                {
+                    Streak = GoalStreak.Compute(calendar, Goal, snapshot.LocalDate);
+                    HeatmapColumns = ContributionHeatmap.Build(calendar, snapshot.LocalDate);
+                }
+                else
+                {
+                    Streak = 0;
+                    HeatmapColumns = null;
+                }
             }
 
             if (result.Error is { } error)
@@ -295,10 +332,37 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         UserLogin = null;
         AvatarUrl = null;
         Count = 0;
+        Streak = 0;
+        HeatmapColumns = null;
         _lastUpdatedAt = null;
         ErrorMessage = null;
         IsStale = false;
         OnPropertyChanged(nameof(UpdatedText));
+    }
+
+    /// <summary>
+    /// A licence being activated or removed changes whether the next refresh should ask
+    /// for calendar data at all, so re-run one immediately rather than waiting for the
+    /// scheduled timer to eventually pick it up.
+    /// </summary>
+    private void OnPlanChanged()
+    {
+        OnPropertyChanged(nameof(IsPlusEntitled));
+
+        if (!IsSignedIn)
+        {
+            return;
+        }
+
+        if (!IsPlusEntitled)
+        {
+            // Downgraded (or the licence lapsed): stop showing data the plan no longer
+            // covers rather than leaving the last fetch on screen.
+            Streak = 0;
+            HeatmapColumns = null;
+        }
+
+        _ = RefreshAsync();
     }
 
     // --- lifecycle --------------------------------------------------------
@@ -371,6 +435,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         _disposed = true;
+
+        _entitlements.PlanChanged -= OnPlanChanged;
 
         _refreshTimer.Stop();
         _clockTimer.Stop();

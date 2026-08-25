@@ -15,7 +15,21 @@ public interface IContributionService
 
     GitHubUser? CurrentUser { get; }
 
-    Task<RefreshResult> RefreshAsync(CancellationToken cancellationToken = default);
+    /// <summary>
+    /// The calendar from the most recent refresh that asked for one, or null before the
+    /// first such refresh completes. Not persisted across launches — unlike today's
+    /// count, re-fetching it on every startup costs nothing extra it wasn't already
+    /// paying for the day's count.
+    /// </summary>
+    ContributionCalendar? RecentCalendar { get; }
+
+    /// <summary>
+    /// Refreshes today's count, and — only when <paramref name="includeCalendar"/> is
+    /// true — the recent-weeks window that <see cref="RecentCalendar"/> exposes
+    /// afterwards. Skipped by default so a Free user's refresh costs exactly the one
+    /// GraphQL call it always has.
+    /// </summary>
+    Task<RefreshResult> RefreshAsync(bool includeCalendar = false, CancellationToken cancellationToken = default);
 
     /// <summary>Cached value from a previous run, so the widget is populated at startup.</summary>
     ContributionSnapshot? LoadCachedSnapshot();
@@ -56,9 +70,18 @@ public sealed class ContributionService : IContributionService
         });
     }
 
+    /// <summary>
+    /// Wider than the 12 weeks ContributionHeatmap.Build actually displays, so the
+    /// heatmap's first visible week is never short a day or two and GoalStreak has a
+    /// little extra room to walk backward before it hits the edge of the fetch.
+    /// </summary>
+    private const int CalendarWindowDays = 97;
+
     public bool IsSignedIn => !string.IsNullOrEmpty(ReadToken());
 
     public GitHubUser? CurrentUser { get; private set; }
+
+    public ContributionCalendar? RecentCalendar { get; private set; }
 
     public ContributionSnapshot? LoadCachedSnapshot()
     {
@@ -85,7 +108,7 @@ public sealed class ContributionService : IContributionService
         return new ContributionSnapshot(count, cachedDate, cachedAt) { IsStale = true };
     }
 
-    public async Task<RefreshResult> RefreshAsync(CancellationToken cancellationToken = default)
+    public async Task<RefreshResult> RefreshAsync(bool includeCalendar = false, CancellationToken cancellationToken = default)
     {
         var token = ReadToken();
         if (string.IsNullOrEmpty(token))
@@ -105,7 +128,24 @@ public sealed class ContributionService : IContributionService
                 CurrentUser = await _gitHub.GetCurrentUserAsync(token, cancellationToken).ConfigureAwait(false);
             }
 
-            var count = await _gitHub.GetTodayContributionsAsync(token, zone, now, cancellationToken).ConfigureAwait(false);
+            int count;
+
+            if (includeCalendar)
+            {
+                // One wider call serves both today's count and the heatmap/streak data,
+                // rather than fetching today separately and paying for two round trips.
+                var from = LocalDay.StartOf(now.AddDays(-CalendarWindowDays), zone);
+                var to = LocalDay.Bounds(now, zone).To;
+
+                var calendar = await _gitHub.GetContributionsAsync(token, from, to, cancellationToken).ConfigureAwait(false);
+                RecentCalendar = calendar;
+                count = calendar.CountFor(LocalDay.DateFor(now, zone));
+            }
+            else
+            {
+                RecentCalendar = null;
+                count = await _gitHub.GetTodayContributionsAsync(token, zone, now, cancellationToken).ConfigureAwait(false);
+            }
 
             // Re-derive the date after the call: a refresh that starts at 23:59:59 and
             // returns at 00:00:01 must be filed under the day it actually describes.
@@ -140,6 +180,7 @@ public sealed class ContributionService : IContributionService
     public void SignOut()
     {
         CurrentUser = null;
+        RecentCalendar = null;
 
         try
         {

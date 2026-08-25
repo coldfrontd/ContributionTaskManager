@@ -44,8 +44,6 @@ public partial class App : Application
             _credentials,
             _settings);
 
-        // Subscription tiers exist but gate nothing yet; FeatureMatrix is the one place
-        // that changes when they do.
         _entitlements = new EntitlementService(
             new CredentialLicenseStore(_credentials),
             new OfflineLicenseValidator(),
@@ -56,6 +54,7 @@ public partial class App : Application
             new GitHubAuthService(_http),
             _credentials,
             _settings,
+            _entitlements,
             DispatcherQueue.GetForCurrentThread());
 
         // Subscribed once here rather than in CreateWindow: the widget can be closed

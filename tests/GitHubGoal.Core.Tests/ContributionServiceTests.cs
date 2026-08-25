@@ -139,16 +139,64 @@ public sealed class ContributionServiceTests : IDisposable
         settings.CachedCount = 7;
         _settings.Save(settings);
 
-        Build(new FakeGitHub(), DateTimeOffset.UtcNow).SignOut();
+        var service = Build(new FakeGitHub(), DateTimeOffset.UtcNow);
+        service.SignOut();
 
         Assert.Null(_credentials.Read(CredentialService.GitHubTokenTarget));
         Assert.Null(_settings.Current.LastKnownLogin);
         Assert.Null(_settings.Current.CachedCount);
+        Assert.Null(service.RecentCalendar);
+    }
+
+    [Fact]
+    public async Task A_plain_refresh_never_touches_RecentCalendar()
+    {
+        var now = new DateTimeOffset(2026, 6, 15, 9, 0, 0, TimeSpan.Zero);
+        var service = Build(new FakeGitHub { Count = 7 }, now);
+
+        await service.RefreshAsync();
+
+        Assert.Null(service.RecentCalendar);
+    }
+
+    [Fact]
+    public async Task Requesting_the_calendar_derives_todays_count_from_it_instead_of_a_second_call()
+    {
+        var now = new DateTimeOffset(2026, 6, 15, 9, 0, 0, TimeSpan.Zero);
+        var calendar = new ContributionCalendar(
+            [new ContributionDay(new DateOnly(2026, 6, 15), 4), new ContributionDay(new DateOnly(2026, 6, 14), 9)],
+            13);
+        var gitHub = new FakeGitHub { Calendar = calendar };
+        var service = Build(gitHub, now);
+
+        var result = await service.RefreshAsync(includeCalendar: true);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(4, result.Snapshot!.Count);
+        Assert.Same(calendar, service.RecentCalendar);
+    }
+
+    [Fact]
+    public async Task A_failed_calendar_refresh_leaves_RecentCalendar_from_before_untouched()
+    {
+        var now = new DateTimeOffset(2026, 6, 15, 9, 0, 0, TimeSpan.Zero);
+        var calendar = new ContributionCalendar([new ContributionDay(new DateOnly(2026, 6, 15), 4)], 4);
+        var gitHub = new FakeGitHub { Calendar = calendar };
+        var service = Build(gitHub, now);
+        await service.RefreshAsync(includeCalendar: true);
+
+        gitHub.Throw = new GitHubException(GitHubErrorKind.NoNetwork, "offline");
+        var result = await service.RefreshAsync(includeCalendar: true);
+
+        Assert.False(result.Succeeded);
+        Assert.Same(calendar, service.RecentCalendar);
     }
 
     private sealed class FakeGitHub : IGitHubService
     {
         public int Count { get; set; }
+
+        public ContributionCalendar Calendar { get; set; } = ContributionCalendar.Empty;
 
         public GitHubException? Throw { get; set; }
 
@@ -160,7 +208,7 @@ public sealed class ContributionServiceTests : IDisposable
         public Task<ContributionCalendar> GetContributionsAsync(string token, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken = default) =>
             Throw is not null
                 ? Task.FromException<ContributionCalendar>(Throw)
-                : Task.FromResult(ContributionCalendar.Empty);
+                : Task.FromResult(Calendar);
 
         public Task<int> GetTodayContributionsAsync(string token, TimeZoneInfo zone, DateTimeOffset now, CancellationToken cancellationToken = default) =>
             Throw is not null ? Task.FromException<int>(Throw) : Task.FromResult(Count);
