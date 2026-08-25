@@ -1,0 +1,103 @@
+using System.Linq;
+using GitHubGoal.Core.Models;
+using GitHubGoal.Core.Utilities;
+using Xunit;
+
+namespace GitHubGoal.Core.Tests;
+
+public sealed class ContributionHeatmapTests
+{
+    // A Monday, chosen deliberately so "asOf" is not itself a week boundary.
+    private static readonly DateOnly Today = new(2026, 8, 24);
+
+    [Fact]
+    public void Produces_the_requested_number_of_weekly_columns()
+    {
+        var grid = ContributionHeatmap.Build(ContributionCalendar.Empty, Today, weeks: 5);
+
+        Assert.Equal(5, grid.Count);
+        Assert.All(grid, column => Assert.Equal(7, column.Count));
+    }
+
+    [Fact]
+    public void Every_column_starts_on_a_Sunday()
+    {
+        var grid = ContributionHeatmap.Build(ContributionCalendar.Empty, Today, weeks: 4);
+
+        foreach (var column in grid)
+        {
+            var firstRealDate = column[0].Date;
+            Assert.NotNull(firstRealDate);
+            Assert.Equal(DayOfWeek.Sunday, firstRealDate!.Value.DayOfWeek);
+        }
+    }
+
+    [Fact]
+    public void The_last_column_contains_todays_date()
+    {
+        var grid = ContributionHeatmap.Build(ContributionCalendar.Empty, Today, weeks: 6);
+
+        var lastColumn = grid[^1];
+        Assert.Contains(lastColumn, cell => cell.Date == Today);
+    }
+
+    [Fact]
+    public void Days_after_today_in_the_current_week_come_back_blank()
+    {
+        var grid = ContributionHeatmap.Build(ContributionCalendar.Empty, Today, weeks: 1);
+
+        var lastColumn = grid[^1];
+
+        // Today is a Monday, so Tuesday through Saturday have not happened yet.
+        var future = lastColumn.Where(c => c.Date is null).ToList();
+        Assert.Equal(5, future.Count);
+    }
+
+    [Fact]
+    public void No_cell_ever_carries_a_date_after_asOf()
+    {
+        var grid = ContributionHeatmap.Build(ContributionCalendar.Empty, Today, weeks: 8);
+
+        var latestRealDate = grid.SelectMany(c => c).Where(c => c.Date is not null).Max(c => c.Date);
+        Assert.True(latestRealDate <= Today);
+    }
+
+    [Fact]
+    public void An_empty_day_is_level_zero()
+    {
+        var calendar = new ContributionCalendar([new ContributionDay(Today, 0)], 0);
+
+        var grid = ContributionHeatmap.Build(calendar, Today, weeks: 1);
+        var cell = grid[^1].Single(c => c.Date == Today);
+
+        Assert.Equal(0, cell.Level);
+    }
+
+    [Fact]
+    public void The_busiest_day_in_the_window_is_level_four()
+    {
+        var calendar = new ContributionCalendar(
+            [new ContributionDay(Today, 10), new ContributionDay(Today.AddDays(-1), 2)],
+            12);
+
+        var grid = ContributionHeatmap.Build(calendar, Today, weeks: 1);
+        var busiest = grid[^1].Single(c => c.Date == Today);
+
+        Assert.Equal(4, busiest.Level);
+    }
+
+    [Fact]
+    public void Levels_scale_relative_to_this_windows_own_maximum_not_an_absolute_count()
+    {
+        // A count of 3 is the maximum in this narrow window, so it should bucket as the
+        // heaviest level even though 3 contributions is unremarkable in absolute terms.
+        var calendar = new ContributionCalendar(
+            [new ContributionDay(Today, 3), new ContributionDay(Today.AddDays(-1), 1)],
+            4);
+
+        var grid = ContributionHeatmap.Build(calendar, Today, weeks: 1);
+        var busiest = grid[^1].Single(c => c.Date == Today);
+
+        Assert.Equal(4, busiest.Level);
+    }
+}

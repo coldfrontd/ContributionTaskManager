@@ -27,6 +27,20 @@ public sealed record ContributionCalendar(IReadOnlyList<ContributionDay> Days, i
 }
 
 /// <summary>
+/// One square of the recent-weeks heatmap.
+///
+/// <see cref="Date"/> is null for a cell inside the current week that is still in the
+/// future (Thursday's widget cannot know about Friday), which the UI renders as an
+/// empty placeholder rather than a real day.
+/// </summary>
+/// <param name="Level">
+/// 0 (no contributions) through 4 (the heaviest day in the fetched window), on the same
+/// idea as GitHub's own calendar — bucketed relative to this window's own busiest day,
+/// not to any absolute or account-wide scale.
+/// </param>
+public readonly record struct HeatmapCell(DateOnly? Date, int Count, int Level);
+
+/// <summary>
 /// What the widget renders: today's count, which local date that refers to, and
 /// how fresh it is.
 /// </summary>
