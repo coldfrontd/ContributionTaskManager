@@ -47,9 +47,15 @@ public sealed class EntitlementServiceTests : IDisposable
     }
 
     [Fact]
-    public void Nothing_is_gated_yet()
+    public void Streak_and_the_calendar_require_Plus()
     {
-        Assert.Empty(FeatureMatrix.Gated);
+        Assert.Equal(SubscriptionPlan.Plus, FeatureMatrix.MinimumPlan(PlanFeature.Streak));
+        Assert.Equal(SubscriptionPlan.Plus, FeatureMatrix.MinimumPlan(PlanFeature.ContributionCalendar));
+
+        Assert.False(FeatureMatrix.Includes(SubscriptionPlan.Free, PlanFeature.Streak));
+        Assert.False(FeatureMatrix.Includes(SubscriptionPlan.Free, PlanFeature.ContributionCalendar));
+        Assert.True(FeatureMatrix.Includes(SubscriptionPlan.Plus, PlanFeature.Streak));
+        Assert.True(FeatureMatrix.Includes(SubscriptionPlan.Pro, PlanFeature.ContributionCalendar));
     }
 
     // --- plan resolution --------------------------------------------------

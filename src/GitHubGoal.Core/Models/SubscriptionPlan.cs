@@ -33,7 +33,7 @@ public static class PlanCatalog
     public static readonly PlanInfo Plus = new(
         SubscriptionPlan.Plus,
         "Plus",
-        "Everything in Free.");
+        "Everything in Free, plus your streak and a contribution calendar on the widget.");
 
     public static readonly PlanInfo Pro = new(
         SubscriptionPlan.Pro,
