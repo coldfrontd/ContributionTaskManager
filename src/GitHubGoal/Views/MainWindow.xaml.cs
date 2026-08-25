@@ -41,6 +41,13 @@ public sealed partial class MainWindow : Window
 
     private const int MinHeight = 190;
 
+    /// <summary>
+    /// Extra logical height the streak line and the 7-row calendar need. Added to
+    /// whatever the window's current height is (not to a hardcoded base), so a manual
+    /// resize the user made is respected rather than reset.
+    /// </summary>
+    private const int PlusExtrasHeight = 75;
+
     private readonly ISettingsService _settings;
     private readonly UISettings _uiSettings = new();
 
@@ -60,6 +67,11 @@ public sealed partial class MainWindow : Window
     private double _percentTo;
 
     private Storyboard? _spinner;
+
+    /// <summary>Tracks whether the window has already been grown for the Plus section,
+    /// so toggling it repeatedly (e.g. two refreshes in a row) does not keep adding to
+    /// the height.</summary>
+    private bool _plusExtrasSized;
 
     public MainWindow(MainViewModel viewModel, ISettingsService settings)
     {
@@ -268,7 +280,19 @@ public sealed partial class MainWindow : Window
         settings.WindowX = AppWindow.Position.X;
         settings.WindowY = AppWindow.Position.Y;
         settings.WindowWidth = AppWindow.Size.Width / scale;
-        settings.WindowHeight = AppWindow.Size.Height / scale;
+
+        // Always persist the Free-equivalent height, never the Plus-grown one. Saving
+        // whatever height happens to be on screen is what let a Plus session's taller
+        // window get restored as the base size on a later Free launch, leaving an empty
+        // gap where the streak/calendar used to be — nothing after that point ever
+        // shrank it back down, because the resize hook only fires on a live change.
+        var height = AppWindow.Size.Height;
+        if (ViewModel.ShowsPlusExtras)
+        {
+            height -= (int)Math.Round(PlusExtrasHeight * scale);
+        }
+
+        settings.WindowHeight = Math.Max(height, 1) / scale;
 
         _settings.Save(settings);
     }
@@ -375,7 +399,42 @@ public sealed partial class MainWindow : Window
             case nameof(MainViewModel.IsBusy):
                 UpdateSpinner();
                 break;
+
+            case nameof(MainViewModel.ShowsPlusExtras):
+                UpdateSizeForPlusExtras();
+                break;
         }
+    }
+
+    /// <summary>
+    /// Grows or shrinks the window by exactly the streak/calendar section's height when
+    /// it appears or disappears, so that content is never squeezed into — or leaves a
+    /// gap in — a window sized for the plain Free layout.
+    ///
+    /// The card itself has no ScrollViewer and is clipped to the window's own rounded
+    /// region, so unlike a normal resizable page, content that does not fit is not
+    /// scrollable — it is simply cut off by the window edge. Resizing the window is the
+    /// only way to make room for it.
+    /// </summary>
+    private void UpdateSizeForPlusExtras()
+    {
+        if (ViewModel.ShowsPlusExtras == _plusExtrasSized)
+        {
+            return;
+        }
+
+        var scale = GetScaleFactor();
+        var deltaPhysical = (int)Math.Round(PlusExtrasHeight * scale);
+        var size = AppWindow.Size;
+
+        var newHeight = ViewModel.ShowsPlusExtras
+            ? size.Height + deltaPhysical
+            : Math.Max(size.Height - deltaPhysical, 1);
+
+        AppWindow.Resize(new SizeInt32(size.Width, newHeight));
+        _plusExtrasSized = ViewModel.ShowsPlusExtras;
+
+        SavePlacement();
     }
 
     private void UpdateVisuals(bool animate)
