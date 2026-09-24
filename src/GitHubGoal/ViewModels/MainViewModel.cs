@@ -13,7 +13,7 @@ namespace GitHubGoal.ViewModels;
 /// the nested ItemsControl in XAML has a concrete x:DataType to bind against — WinUI's
 /// x:Bind does not have a clean syntax for a bare generic collection interface type.
 /// </summary>
-public sealed record HeatmapColumn(IReadOnlyList<HeatmapCell> Cells);
+public sealed record HeatmapColumn(IReadOnlyList<HeatmapCell> Cells, int Index);
 
 /// <summary>
 /// Drives the widget. Holds no networking of its own — everything goes through
@@ -229,7 +229,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 {
                     Streak = GoalStreak.Compute(calendar, Goal, snapshot.LocalDate);
                     HeatmapColumns = ContributionHeatmap.Build(calendar, snapshot.LocalDate)
-                        .Select(column => new HeatmapColumn(column))
+                        .Select((column, index) => new HeatmapColumn(column, index))
                         .ToList();
                 }
                 else

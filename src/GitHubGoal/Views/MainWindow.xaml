@@ -122,7 +122,8 @@
                     </Grid>
 
                     <!-- ================= signed-in body ================= -->
-                    <Grid Grid.Row="1"
+                    <Grid x:Name="BodyGrid"
+                          Grid.Row="1"
                           VerticalAlignment="Center"
                           Visibility="{x:Bind util:Show.When(ViewModel.ShowsWidgetContent), Mode=OneWay}">
                         <Grid.RowDefinitions>
@@ -130,152 +131,135 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <!-- The headline: count, goal and percentage on one baseline.
-                             Two real columns rather than an overlay: at 150%+ (a small
-                             goal, well exceeded) or at the window's narrow-resize floor,
-                             an overlay would have let PercentLabel draw on top of the
-                             count instead of the two ever contesting the same space. -->
-                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
-                                <TextBlock x:Name="CountLabel"
-                                           Text="0"
-                                           FontSize="42"
-                                           FontWeight="SemiBold"
-                                           LineHeight="46"
-                                           TextTrimming="CharacterEllipsis"
-                                           Foreground="{ThemeResource TextPrimaryBrush}"
-                                           AutomationProperties.Name="Contributions today" />
-                                <TextBlock Margin="7,0,0,7"
-                                           VerticalAlignment="Bottom"
-                                           FontSize="17"
-                                           FontWeight="Medium"
-                                           TextTrimming="CharacterEllipsis"
-                                           Foreground="{ThemeResource TextGoalBrush}"
-                                           Text="{x:Bind ViewModel.GoalText, Mode=OneWay}" />
-                            </StackPanel>
+                        <!-- The hero: an Activity-style ring with the count at its centre,
+                             and the words beside it. The arc is a real Path driven from code
+                             (SetRing) rather than a dash-offset trick, because a dash-based
+                             ring gets a flat start and a round end, while a Path gets round
+                             caps at both ends - the detail that makes it read as Apple's. -->
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
+                            <Grid x:Name="RingHost" Width="92" Height="92" RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform>
+                                    <ScaleTransform x:Name="RingScale" />
+                                </Grid.RenderTransform>
 
-                            <!-- The percentage as a small accent-tinted badge rather than
-                                 plain text, so the one number most worth a glance carries
-                                 some colour instead of matching everything else on the
-                                 card. -->
-                            <Border Grid.Column="1"
-                                    Margin="6,0,0,4"
-                                    VerticalAlignment="Bottom"
-                                    Padding="7,3"
-                                    CornerRadius="9"
-                                    Background="{StaticResource AccentWashBrush}">
-                                <TextBlock x:Name="PercentLabel"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           TextTrimming="CharacterEllipsis"
-                                           Text="0%"
-                                           Foreground="{StaticResource AccentBrightBrush}" />
-                            </Border>
-                        </Grid>
+                                <Ellipse Width="92" Height="92"
+                                         StrokeThickness="11"
+                                         Stroke="{ThemeResource TrackBrush}" />
 
-                        <TextBlock Grid.Row="1"
-                                   Margin="0,1,0,0"
-                                   FontSize="12"
-                                   Text="Contributions today"
-                                   Foreground="{ThemeResource TextMutedBrush}" />
-
-                        <!-- Progress bar. The fill is scaled rather than resized so the
-                             animation runs on the composition thread. -->
-                        <Border Grid.Row="2"
-                                Margin="0,9,0,0"
-                                Height="7"
-                                CornerRadius="3.5"
-                                Background="{ThemeResource TrackBrush}">
-                            <Border x:Name="ProgressFill"
-                                    CornerRadius="3.5"
-                                    HorizontalAlignment="Stretch"
-                                    Background="{StaticResource ProgressFillBrush}"
-                                    RenderTransformOrigin="0,0.5">
-                                <Border.RenderTransform>
-                                    <ScaleTransform x:Name="ProgressScale" ScaleX="0" />
-                                </Border.RenderTransform>
-
-                                <!-- Gloss highlight along the top half, so the fill reads
-                                     as a rounded glass pill rather than a flat colour
-                                     strip. Inset slightly and never hit-testable, so it
-                                     cannot peek past the pill's rounded ends or intercept
-                                     clicks. Border does not clip its own children to
-                                     CornerRadius, hence the inset rather than relying on
-                                     the parent's rounding. -->
-                                <Rectangle Height="3"
-                                           Margin="2,0,2,0"
-                                           VerticalAlignment="Top"
-                                           RadiusX="1.5" RadiusY="1.5"
-                                           IsHitTestVisible="False">
-                                    <Rectangle.Fill>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Offset="0" Color="#4DFFFFFF" />
-                                            <GradientStop Offset="1" Color="#00FFFFFF" />
+                                <Path x:Name="RingProgress"
+                                      Width="92" Height="92"
+                                      StrokeThickness="11"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Opacity="0">
+                                    <Path.Stroke>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Offset="0" Color="#26A641" />
+                                            <GradientStop Offset="1" Color="#5BE37D" />
                                         </LinearGradientBrush>
-                                    </Rectangle.Fill>
-                                </Rectangle>
-                            </Border>
-                        </Border>
+                                    </Path.Stroke>
+                                    <Path.Data>
+                                        <PathGeometry>
+                                            <PathFigure StartPoint="46,5.5">
+                                                <ArcSegment x:Name="RingArc"
+                                                            Size="40.5,40.5"
+                                                            Point="46,5.5"
+                                                            SweepDirection="Clockwise"
+                                                            IsLargeArc="False" />
+                                            </PathFigure>
+                                        </PathGeometry>
+                                    </Path.Data>
+                                </Path>
 
-                        <!-- Remaining / completed line, with the completion tick.
-                             A Grid rather than a horizontal StackPanel: a StackPanel
-                             measures its children with infinite available width, so
-                             TextTrimming on the label never actually had anything to
-                             trim against and long text simply overran the card. The
-                             Auto icon column plus a "*" text column gives the label a
-                             real width to ellipsize within. -->
-                        <Grid Grid.Row="3"
-                              Margin="0,8,0,0"
-                              ColumnDefinitions="Auto,*">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontSize="11"
-                                      VerticalAlignment="Center"
-                                      Foreground="{StaticResource AccentBrush}"
-                                      Visibility="{x:Bind util:Show.When(ViewModel.IsGoalComplete), Mode=OneWay}" />
-                            <TextBlock Grid.Column="1"
-                                       Margin="5,0,0,0"
-                                       FontSize="12"
-                                       FontWeight="Medium"
-                                       TextTrimming="CharacterEllipsis"
-                                       Foreground="{ThemeResource TextSecondaryBrush}"
-                                       Text="{x:Bind ViewModel.RemainingText, Mode=OneWay}" />
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="-2">
+                                    <TextBlock x:Name="CountLabel"
+                                               HorizontalAlignment="Center"
+                                               Text="0"
+                                               FontSize="32"
+                                               FontWeight="SemiBold"
+                                               CharacterSpacing="-40"
+                                               Foreground="{ThemeResource TextPrimaryBrush}"
+                                               AutomationProperties.Name="Contributions today" />
+                                    <TextBlock HorizontalAlignment="Center"
+                                               FontSize="11"
+                                               FontWeight="Medium"
+                                               Foreground="{ThemeResource TextGoalBrush}"
+                                               Text="{x:Bind ViewModel.GoalText, Mode=OneWay}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Grid.Column="1"
+                                        Margin="18,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Spacing="3">
+                                <TextBlock FontSize="10"
+                                           FontWeight="SemiBold"
+                                           CharacterSpacing="140"
+                                           Text="TODAY"
+                                           Foreground="{ThemeResource TextMutedBrush}" />
+
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <FontIcon Glyph="&#xE73E;"
+                                              FontSize="13"
+                                              Margin="0,0,6,0"
+                                              VerticalAlignment="Center"
+                                              Foreground="{StaticResource AccentBrightBrush}"
+                                              Visibility="{x:Bind util:Show.When(ViewModel.IsGoalComplete), Mode=OneWay}" />
+                                    <TextBlock Grid.Column="1"
+                                               FontSize="17"
+                                               FontWeight="SemiBold"
+                                               CharacterSpacing="-10"
+                                               TextWrapping="Wrap"
+                                               MaxLines="2"
+                                               TextTrimming="CharacterEllipsis"
+                                               Foreground="{ThemeResource TextPrimaryBrush}"
+                                               Text="{x:Bind ViewModel.RemainingText, Mode=OneWay}" />
+                                </Grid>
+
+                                <Border Margin="0,5,0,0"
+                                        HorizontalAlignment="Left"
+                                        Padding="8,3"
+                                        CornerRadius="10"
+                                        Background="{StaticResource AccentWashBrush}">
+                                    <TextBlock x:Name="PercentLabel"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Text="0%"
+                                               Foreground="{StaticResource AccentBrightBrush}" />
+                                </Border>
+                            </StackPanel>
                         </Grid>
 
-                        <!-- ================= Plus: streak + recent-weeks calendar =================
-                             Only rendered once a refresh has actually fetched the data — see
-                             ShowsPlusExtras — so a Free account never sees so much as an empty
-                             placeholder for a feature it does not have. -->
-                        <Grid Grid.Row="4"
-                              Margin="0,6,0,0"
+                        <!-- Plus: streak. Only rendered once a refresh has actually fetched the
+                             data (ShowsPlusExtras), so a Free account never sees a placeholder
+                             for a feature it does not have. -->
+                        <Grid x:Name="StreakRow"
+                              Grid.Row="1"
+                              Margin="0,12,0,0"
                               ColumnDefinitions="Auto,*"
                               Visibility="{x:Bind util:Show.When(ViewModel.ShowsPlusExtras), Mode=OneWay}">
                             <FontIcon Glyph="&#xE734;"
                                       FontSize="10"
                                       VerticalAlignment="Center"
-                                      Foreground="{StaticResource AccentBrush}" />
+                                      Foreground="{StaticResource AccentBrightBrush}" />
                             <TextBlock Grid.Column="1"
-                                       Margin="5,0,0,0"
-                                       FontSize="11"
-                                       FontWeight="Medium"
+                                       Margin="6,0,0,0"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis"
                                        Foreground="{ThemeResource TextSecondaryBrush}"
                                        Text="{x:Bind ViewModel.StreakText, Mode=OneWay}" />
                         </Grid>
 
-                        <!-- Weeks left to right, Sunday-to-Saturday top to bottom — the same
-                             layout GitHub's own profile calendar uses. The outer ItemsControl
-                             lays out columns, each column's own ItemsControl lays out that
-                             week's 7 days; HeatmapColumn only exists so the inner template has
-                             a concrete x:DataType to bind against. Cells are deliberately
-                             smaller than a full-size profile calendar's — this is a widget, not
-                             a page, and the window only grows as tall as this section needs. -->
-                        <ItemsControl Grid.Row="5"
-                                      Margin="0,4,0,0"
+                        <!-- Weeks left to right, Sunday-to-Saturday top to bottom, like GitHub's
+                             own profile calendar. HeatmapColumn exists so the inner template has
+                             a concrete x:DataType; each column reveals itself in turn (see
+                             OnHeatmapColumnLoaded). -->
+                        <ItemsControl x:Name="HeatmapHost"
+                                      Grid.Row="2"
+                                      Margin="0,5,0,0"
                                       Visibility="{x:Bind util:Show.When(ViewModel.ShowsPlusExtras), Mode=OneWay}"
                                       ItemsSource="{x:Bind ViewModel.HeatmapColumns, Mode=OneWay}"
                                       AutomationProperties.Name="Recent contribution calendar">
@@ -286,7 +270,10 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:HeatmapColumn">
-                                    <ItemsControl ItemsSource="{x:Bind Cells}">
+                                    <ItemsControl ItemsSource="{x:Bind Cells}"
+                                                  Tag="{x:Bind Index}"
+                                                  Opacity="0"
+                                                  Loaded="OnHeatmapColumnLoaded">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
                                                 <StackPanel Orientation="Vertical" Spacing="1" />
@@ -304,12 +291,11 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <!-- Footer: freshness, plus a warning dot when data is stale.
-                             Same reasoning as the headline rows above — a real column, not a
-                             StackPanel, so the trimming setter has an actual width to
-                             work against. -->
-                        <Grid Grid.Row="6"
-                              Margin="0,6,0,0"
+                        <!-- Footer: freshness, plus a warning dot when data is stale. A real
+                             column rather than a StackPanel so trimming has a width to work
+                             against. -->
+                        <Grid Grid.Row="3"
+                              Margin="0,10,0,0"
                               ColumnDefinitions="Auto,*">
                             <Ellipse Width="5" Height="5"
                                      VerticalAlignment="Center"
@@ -323,7 +309,6 @@
                                        Text="{x:Bind ViewModel.UpdatedText, Mode=OneWay}" />
                         </Grid>
                     </Grid>
-
                     <!-- ================= signed-out / device flow ================= -->
                     <Grid Grid.Row="1"
                           VerticalAlignment="Center"

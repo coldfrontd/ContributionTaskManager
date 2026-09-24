@@ -3,6 +3,7 @@ using GitHubGoal.Core.Models;
 using GitHubGoal.Core.Services;
 using GitHubGoal.Core.Utilities;
 using GitHubGoal.Interop;
+using GitHubGoal.Utilities;
 using GitHubGoal.ViewModels;
 using Microsoft.UI;
 using Microsoft.UI.Composition.SystemBackdrops;
@@ -23,7 +24,7 @@ namespace GitHubGoal.Views;
 /// </summary>
 public sealed partial class MainWindow : Window
 {
-    private static readonly TimeSpan CountDuration = TimeSpan.FromMilliseconds(550);
+    private static readonly TimeSpan CountDuration = TimeSpan.FromMilliseconds(1100);
 
     /// <summary>
     /// The widget's corner radius. Applied twice over: as the window region that clips
@@ -65,6 +66,9 @@ public sealed partial class MainWindow : Window
     private double _countTo;
     private double _percentFrom;
     private double _percentTo;
+    private double _ringFrom;
+    private double _ringTo;
+    private double _ringCurrent;
 
     private Storyboard? _spinner;
 
@@ -72,6 +76,8 @@ public sealed partial class MainWindow : Window
     /// so toggling it repeatedly (e.g. two refreshes in a row) does not keep adding to
     /// the height.</summary>
     private bool _plusExtrasSized;
+
+    private bool _heatmapRevealed;
 
     public MainWindow(MainViewModel viewModel, ISettingsService settings)
     {
@@ -433,6 +439,10 @@ public sealed partial class MainWindow : Window
 
         AppWindow.Resize(new SizeInt32(size.Width, newHeight));
         _plusExtrasSized = ViewModel.ShowsPlusExtras;
+        if (!ViewModel.ShowsPlusExtras)
+        {
+            _heatmapRevealed = false;
+        }
 
         SavePlacement();
     }
@@ -441,47 +451,43 @@ public sealed partial class MainWindow : Window
     {
         var progress = ViewModel.Progress;
 
-        AnimateProgressBar(progress.Fraction, animate);
-        AnimateCount(progress.Contributions, progress.Percent, animate);
+        AnimateHero(progress.Contributions, progress.Percent, progress.Fraction, animate);
 
-        if (!progress.IsComplete)
-        {
-            FadeCompletionGlow(0, animate);
-        }
-        else
-        {
-            FadeCompletionGlow(1, animate);
-        }
+        FadeCompletionGlow(progress.IsComplete ? 1 : 0, animate);
     }
 
-    private void AnimateProgressBar(double fraction, bool animate)
+    // ---- the ring ----------------------------------------------------------
+
+    private const double RingCenter = 46;
+    private const double RingRadius = 40.5;
+
+    /// <summary>
+    /// Points the arc at <paramref name="fraction"/> of a full turn, starting from 12
+    /// o'clock. A closed arc has identical start and end points, which SVG-style arcs
+    /// cannot express, so a full ring is drawn a hair short of complete.
+    /// </summary>
+    private void SetRing(double fraction)
     {
-        if (!animate || !AnimationsEnabled)
-        {
-            ProgressScale.ScaleX = fraction;
-            return;
-        }
+        _ringCurrent = fraction;
 
-        var storyboard = new Storyboard();
-        var animation = new DoubleAnimation
-        {
-            To = fraction,
-            Duration = new Duration(TimeSpan.FromMilliseconds(650)),
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-            EnableDependentAnimation = true,
-        };
+        var f = Math.Clamp(fraction, 0d, 0.9999d);
 
-        Storyboard.SetTarget(animation, ProgressScale);
-        Storyboard.SetTargetProperty(animation, "ScaleX");
-        storyboard.Children.Add(animation);
-        storyboard.Begin();
+        // A zero-length arc with round caps would still paint a dot.
+        RingProgress.Opacity = f < 0.004 ? 0 : 1;
+
+        var angle = f * 2 * Math.PI;
+        RingArc.Point = new Point(
+            RingCenter + (RingRadius * Math.Sin(angle)),
+            RingCenter - (RingRadius * Math.Cos(angle)));
+        RingArc.IsLargeArc = f > 0.5;
     }
 
     /// <summary>
-    /// Tweens the headline number so it counts up rather than jumping. Driven by a
-    /// timer because the value is text, not an animatable property.
+    /// Tweens the ring, the headline number and the percentage together from a single
+    /// clock, so they always agree with each other mid-flight. The number is text, not
+    /// an animatable property, which is why this is timer-driven rather than a storyboard.
     /// </summary>
-    private void AnimateCount(int target, int targetPercent, bool animate)
+    private void AnimateHero(int target, int targetPercent, double targetFraction, bool animate)
     {
         _countTimer?.Stop();
 
@@ -489,6 +495,7 @@ public sealed partial class MainWindow : Window
         {
             CountLabel.Text = target.ToString();
             PercentLabel.Text = $"{targetPercent}%";
+            SetRing(targetFraction);
             return;
         }
 
@@ -496,8 +503,12 @@ public sealed partial class MainWindow : Window
         _countTo = target;
         _percentFrom = double.TryParse(PercentLabel.Text.TrimEnd('%'), out var currentPercent) ? currentPercent : 0;
         _percentTo = targetPercent;
+        _ringFrom = _ringCurrent;
+        _ringTo = targetFraction;
 
-        if (Math.Abs(_countFrom - _countTo) < 0.5 && Math.Abs(_percentFrom - _percentTo) < 0.5)
+        if (Math.Abs(_countFrom - _countTo) < 0.5
+            && Math.Abs(_percentFrom - _percentTo) < 0.5
+            && Math.Abs(_ringFrom - _ringTo) < 0.001)
         {
             return;
         }
@@ -517,23 +528,26 @@ public sealed partial class MainWindow : Window
             var elapsed = DateTimeOffset.UtcNow - _countStartedAt;
             var t = Math.Clamp(elapsed.TotalMilliseconds / CountDuration.TotalMilliseconds, 0d, 1d);
 
-            // Matches the CubicEase.EaseOut used by the bar so the two move together.
-            var eased = 1 - Math.Pow(1 - t, 3);
+            // Quartic ease-out: most of the travel happens immediately and the last few
+            // percent glide in, which is what makes a ring feel weighted rather than
+            // mechanical.
+            var eased = 1 - Math.Pow(1 - t, 4);
 
             CountLabel.Text = ((int)Math.Round(_countFrom + ((_countTo - _countFrom) * eased))).ToString();
             PercentLabel.Text = $"{(int)Math.Round(_percentFrom + ((_percentTo - _percentFrom) * eased))}%";
+            SetRing(_ringFrom + ((_ringTo - _ringFrom) * eased));
 
             if (t >= 1d)
             {
                 timer.Stop();
                 CountLabel.Text = ((int)_countTo).ToString();
                 PercentLabel.Text = $"{(int)_percentTo}%";
+                SetRing(_ringTo);
             }
         };
 
         return timer;
     }
-
     private void FadeCompletionGlow(double opacity, bool animate)
     {
         if (Math.Abs(CompletionGlow.Opacity - opacity) < 0.01)
@@ -653,6 +667,36 @@ public sealed partial class MainWindow : Window
         if (args.WindowActivationState != WindowActivationState.Deactivated)
         {
             ViewModel.OnActivated();
+        }
+    }
+
+    /// <summary>
+    /// Each week of the calendar rises into place a beat after the one before it, left to
+    /// right, so the graph "writes itself" once. Refreshes replace the whole list every
+    /// few minutes, so after the first reveal columns simply appear - replaying the
+    /// entrance on every refresh would turn a nicety into a nuisance.
+    /// </summary>
+    private void OnHeatmapColumnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement column)
+        {
+            return;
+        }
+
+        var index = column.Tag is int i ? i : 0;
+
+        if (_heatmapRevealed)
+        {
+            column.Opacity = 1;
+            return;
+        }
+
+        Motion.RiseIn(column, AnimationsEnabled, delayMilliseconds: 180 + (index * 45), distance: 7, milliseconds: 600);
+
+        var count = ViewModel.HeatmapColumns?.Count ?? 0;
+        if (index >= count - 1)
+        {
+            _heatmapRevealed = true;
         }
     }
 
