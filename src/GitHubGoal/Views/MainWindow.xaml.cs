@@ -30,7 +30,7 @@ public sealed partial class MainWindow : Window
     /// the silhouette, and as GlassCard's CornerRadius in XAML so the antialiased curve
     /// sits just inside that hard clip. The two must stay equal.
     /// </summary>
-    private const int CardCornerRadius = 12;
+    private const int CardCornerRadius = 22;
 
     /// <summary>
     /// Floor for manual resizing, in logical pixels. Narrower than this and the sign-in
