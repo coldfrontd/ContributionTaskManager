@@ -99,6 +99,30 @@ public sealed partial class MainWindow : Window
 
         // Reflect whatever state the view model already holds.
         UpdateVisuals(animate: false);
+
+        // The window is on screen but still black for the first few hundred milliseconds
+        // while the backdrop and composition come up, so an entrance started at Loaded
+        // plays largely unseen. Hide what will animate now and start after that settles.
+        if (AnimationsEnabled)
+        {
+            foreach (var element in new UIElement[] { HeaderBar, RingHost, HeroText, FooterRow, SignedOutPanel })
+            {
+                element.Opacity = 0;
+            }
+        }
+
+        RootGrid.Loaded += async (_, _) =>
+        {
+            // Give initial focus to the card itself, not the first button: a programmatic
+            // focus on a button paints a square keyboard-focus rectangle over the header,
+            // which looks like a glitch. Tab still moves focus onto the buttons, and then
+            // their focus visuals appear as they should.
+            RootGrid.Focus(FocusState.Pointer);
+
+            await Task.Delay(AnimationsEnabled ? 420 : 0);
+            _entranceReady = true;
+            PlayEntrance();
+        };
     }
 
     public MainViewModel ViewModel { get; }
@@ -370,6 +394,69 @@ public sealed partial class MainWindow : Window
         SavePlacement();
     }
 
+    // ================= entrance choreography =================
+
+    private DateTimeOffset _lastEntrance = DateTimeOffset.MinValue;
+
+    /// <summary>False until the launch entrance has run, so state changes during startup do not start a second, earlier one.</summary>
+    private bool _entranceReady;
+
+    /// <summary>
+    /// The card assembles itself rather than appearing all at once: the header settles
+    /// first, then the ring springs up and sweeps from empty to its real value while the
+    /// text and footer follow a beat apart. Staggering by 80-100ms is what turns four
+    /// simultaneous fades into a sequence the eye can follow.
+    ///
+    /// Also plays when the card swaps between signing in and the dashboard, so that swap
+    /// is a transition instead of a cut. Debounced because launch and the first state
+    /// change land within a few milliseconds of each other and would otherwise play twice.
+    /// </summary>
+    private async void PlayEntrance()
+    {
+        if (DateTimeOffset.UtcNow - _lastEntrance < TimeSpan.FromMilliseconds(500))
+        {
+            return;
+        }
+
+        _lastEntrance = DateTimeOffset.UtcNow;
+
+        var enabled = AnimationsEnabled;
+        Motion.RiseIn(HeaderBar, enabled, 0, 6, 480);
+
+        if (!ViewModel.ShowsWidgetContent)
+        {
+            Motion.RiseIn(SignedOutPanel, enabled, 90, 10, 560);
+            return;
+        }
+
+        Motion.RiseIn(RingHost, enabled, 80, 10, 600);
+        Motion.RiseIn(HeroText, enabled, 200, 8, 560);
+        Motion.RiseIn(FooterRow, enabled, 380, 4, 480);
+
+        if (ViewModel.ShowsPlusExtras)
+        {
+            Motion.RiseIn(StreakRow, enabled, 300, 6, 520);
+        }
+
+        if (!enabled)
+        {
+            return;
+        }
+
+        // The ring springs up from slightly smaller while it fills.
+        RingScale.ScaleX = 0.82;
+        RingScale.ScaleY = 0.82;
+        Motion.Tween(RingScale, "ScaleX", 1, 720, 80, Motion.Spring);
+        Motion.Tween(RingScale, "ScaleY", 1, 720, 80, Motion.Spring);
+
+        // Start the sweep from empty, then let it run to the real value.
+        CountLabel.Text = "0";
+        PercentLabel.Text = "0%";
+        SetRing(0);
+
+        await Task.Delay(260);
+        UpdateVisuals(animate: true);
+    }
     // ================= animation =================
 
     private bool AnimationsEnabled
@@ -379,6 +466,13 @@ public sealed partial class MainWindow : Window
             if (_settings.Current.ReduceMotion)
             {
                 return false;
+            }
+
+            // Lets motion be checked on a machine where Windows animations are switched
+            // off, without touching that system setting. Never overrides Reduce Motion above.
+            if (Environment.GetEnvironmentVariable("GITHUBGOAL_FORCE_MOTION") == "1")
+            {
+                return true;
             }
 
             try
@@ -408,6 +502,14 @@ public sealed partial class MainWindow : Window
 
             case nameof(MainViewModel.ShowsPlusExtras):
                 UpdateSizeForPlusExtras();
+                break;
+
+            case nameof(MainViewModel.ShowsWidgetContent):
+                if (_entranceReady)
+                {
+                    PlayEntrance();
+                }
+
                 break;
         }
     }
