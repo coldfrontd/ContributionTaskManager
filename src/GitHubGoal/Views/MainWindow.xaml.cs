@@ -718,6 +718,11 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        // The ring itself gives a little jump as it closes - the moment an Activity ring
+        // completing is famous for - layered over the card's own pulse below.
+        Motion.Tween(RingScale, "ScaleX", 1, 700, 0, Motion.Spring, from: 1.14);
+        Motion.Tween(RingScale, "ScaleY", 1, 700, 0, Motion.Spring, from: 1.14);
+
         // A single restrained pulse of the card — no confetti.
         var storyboard = new Storyboard();
 
