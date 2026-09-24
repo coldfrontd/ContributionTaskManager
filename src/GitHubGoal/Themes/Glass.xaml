@@ -166,7 +166,11 @@
                 <ControlTemplate TargetType="Button">
                     <Grid x:Name="Root"
                           Background="Transparent"
-                          CornerRadius="15">
+                          CornerRadius="15"
+                          RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform />
+                        </Grid.RenderTransform>
 
                         <!-- Separate layer so hover can fade in without disturbing content. -->
                         <Border x:Name="Overlay"
@@ -184,13 +188,36 @@
 
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
-                                <VisualState x:Name="Normal" />
+                                <!-- Rest state animates back rather than snapping: leaving a
+                                     state with no storyboard of its own resets instantly, which
+                                     would cancel the release spring the moment the pointer
+                                     leaves. The overshoot spline (control point above 1) is what
+                                     makes a released button settle with a small bounce. -->
+                                <VisualState x:Name="Normal">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Overlay"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0:0:0.25" />
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.42"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.7" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.42"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.7" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                                    </Storyboard>
+                                </VisualState>
 
                                 <VisualState x:Name="PointerOver">
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="Overlay"
                                                          Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="0:0:0.15" />
+                                                         To="1" Duration="0:0:0.18" />
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Root"
+                                                                       Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.22" Value="1.08"
+                                                                  KeySpline="0.2,0.8 0.2,1" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Root"
+                                                                       Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.22" Value="1.08"
+                                                                  KeySpline="0.2,0.8 0.2,1" />
+                                        </DoubleAnimationUsingKeyFrames>
                                     </Storyboard>
                                 </VisualState>
 
@@ -202,6 +229,16 @@
                                         <DoubleAnimation Storyboard.TargetName="Presenter"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0.6" Duration="0:0:0.05" />
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Root"
+                                                                       Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.09" Value="0.88"
+                                                                  KeySpline="0.2,0.8 0.2,1" />
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Root"
+                                                                       Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)">
+                                            <SplineDoubleKeyFrame KeyTime="0:0:0.09" Value="0.88"
+                                                                  KeySpline="0.2,0.8 0.2,1" />
+                                        </DoubleAnimationUsingKeyFrames>
                                     </Storyboard>
                                 </VisualState>
 
