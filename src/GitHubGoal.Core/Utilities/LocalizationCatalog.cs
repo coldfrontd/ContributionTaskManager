@@ -58,6 +58,7 @@ public static class LocalizationCatalog
         ["Refresh"] = ["Refresh", "Обновить", "Actualizar", "刷新"],
         ["Hide to tray"] = ["Hide to tray", "Свернуть в трей", "Ocultar en la bandeja", "隐藏到托盘"],
         ["Open settings"] = ["Open settings", "Открыть настройки", "Abrir configuración", "打开设置"],
+        ["Continue with GitHub"] = ["Continue with GitHub", "Продолжить с GitHub", "Continuar con GitHub", "使用 GitHub 继续"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
