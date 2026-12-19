@@ -59,6 +59,7 @@ public static class LocalizationCatalog
         ["Hide to tray"] = ["Hide to tray", "Свернуть в трей", "Ocultar en la bandeja", "隐藏到托盘"],
         ["Open settings"] = ["Open settings", "Открыть настройки", "Abrir configuración", "打开设置"],
         ["Continue with GitHub"] = ["Continue with GitHub", "Продолжить с GitHub", "Continuar con GitHub", "使用 GitHub 继续"],
+        ["Connect your GitHub account to track daily contributions."] = ["Connect your GitHub account to track daily contributions.", "Подключите GitHub, чтобы отслеживать ежедневные контрибуции.", "Conecta tu cuenta de GitHub para seguir tus contribuciones diarias.", "连接 GitHub 账户以跟踪每日贡献。"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
