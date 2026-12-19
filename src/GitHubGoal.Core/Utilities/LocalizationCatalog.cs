@@ -7,6 +7,7 @@ public static class LocalizationCatalog
     {
         ["app.title"] = ["GitHub Goal", "GitHub Цели", "Objetivo de GitHub", "GitHub 目标"],
         ["settings.title"] = ["Settings", "Настройки", "Configuración", "设置"],
+        ["language.title"] = ["Language", "Язык", "Idioma", "语言"],
     };
 
     public static string Get(string key, string? language = null)
