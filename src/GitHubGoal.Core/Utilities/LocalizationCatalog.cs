@@ -49,6 +49,7 @@ public static class LocalizationCatalog
         ["GitHub Goal"] = ["GitHub Goal", "GitHub Цели", "Objetivo de GitHub", "GitHub 目标"],
         ["Today"] = ["Today", "Сегодня", "Hoy", "今天"],
         ["Contributions today"] = ["Contributions today", "Контрибуции сегодня", "Contribuciones de hoy", "今日贡献"],
+        ["Daily goal completed"] = ["Daily goal completed", "Дневная цель достигнута", "Objetivo diario completado", "每日目标已完成"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
