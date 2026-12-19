@@ -76,6 +76,7 @@ public static class LocalizationCatalog
         ["Dark"] = ["Dark", "Тёмная", "Oscuro", "深色"],
         ["Accent"] = ["Accent", "Акцент", "Acento", "强调色"],
         ["GitHub green"] = ["GitHub green", "Зелёный GitHub", "Verde de GitHub", "GitHub 绿色"],
+        ["Custom"] = ["Custom", "Свой", "Personalizado", "自定义"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
