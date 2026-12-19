@@ -71,6 +71,7 @@ public static class LocalizationCatalog
         ["Behavior"] = ["Behavior", "Поведение", "Comportamiento", "行为"],
         ["Daily goal"] = ["Daily goal", "Дневная цель", "Objetivo diario", "每日目标"],
         ["Theme"] = ["Theme", "Тема", "Tema", "主题"],
+        ["System"] = ["System", "Системная", "Sistema", "跟随系统"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
