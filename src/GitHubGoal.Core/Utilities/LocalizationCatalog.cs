@@ -73,6 +73,7 @@ public static class LocalizationCatalog
         ["Theme"] = ["Theme", "Тема", "Tema", "主题"],
         ["System"] = ["System", "Системная", "Sistema", "跟随系统"],
         ["Light"] = ["Light", "Светлая", "Claro", "浅色"],
+        ["Dark"] = ["Dark", "Тёмная", "Oscuro", "深色"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
