@@ -81,6 +81,7 @@ public static class LocalizationCatalog
         ["Reduce motion"] = ["Reduce motion", "Уменьшить анимацию", "Reducir movimiento", "减少动画"],
         ["Always on top"] = ["Always on top", "Поверх всех окон", "Siempre visible", "窗口置顶"],
         ["Launch at startup"] = ["Launch at startup", "Запускать при старте", "Iniciar al arrancar", "开机启动"],
+        ["Automatic refresh"] = ["Automatic refresh", "Автообновление", "Actualización automática", "自动刷新"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
