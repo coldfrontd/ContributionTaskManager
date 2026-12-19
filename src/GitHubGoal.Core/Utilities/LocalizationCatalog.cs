@@ -63,6 +63,7 @@ public static class LocalizationCatalog
         ["Enter this code on GitHub"] = ["Enter this code on GitHub", "Введите этот код на GitHub", "Introduce este código en GitHub", "在 GitHub 输入此代码"],
         ["Contacting GitHub…"] = ["Contacting GitHub…", "Подключение к GitHub…", "Conectando con GitHub…", "正在连接 GitHub…"],
         ["Not connected"] = ["Not connected", "Нет подключения", "No conectado", "未连接"],
+        ["Something went wrong"] = ["Something went wrong", "Что-то пошло не так", "Algo salió mal", "出了点问题"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
