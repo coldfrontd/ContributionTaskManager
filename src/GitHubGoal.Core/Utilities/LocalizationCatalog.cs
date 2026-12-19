@@ -55,6 +55,7 @@ public static class LocalizationCatalog
         ["Last updated"] = ["Last updated", "Последнее обновление", "Última actualización", "上次更新"],
         ["day streak"] = ["day streak", "дней подряд", "días seguidos", "连续天数"],
         ["No active streak"] = ["No active streak", "Нет активной серии", "Sin racha activa", "暂无连续记录"],
+        ["Refresh"] = ["Refresh", "Обновить", "Actualizar", "刷新"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
