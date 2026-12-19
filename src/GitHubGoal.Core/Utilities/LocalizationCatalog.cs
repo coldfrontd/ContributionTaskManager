@@ -64,6 +64,11 @@ public static class LocalizationCatalog
         ["Something went wrong"] = ["Something went wrong", "Что-то пошло не так", "Algo salió mal", "出了点问题"],
         ["Online"] = ["Online", "В сети", "En línea", "在线"],
         ["Offline"] = ["Offline", "Не в сети", "Sin conexión", "离线"],
+        ["Today:"] = ["Today:", "Сегодня:", "Hoy:", "今天："],
+        ["Not signed in"] = ["Not signed in", "Нет входа", "No has iniciado sesión", "尚未登录"],
+        ["GitHub Contributions"] = ["GitHub Contributions", "Контрибуции GitHub", "Contribuciones de GitHub", "GitHub 贡献"],
+        ["Open Widget"] = ["Open Widget", "Открыть виджет", "Abrir widget", "打开小组件"],
+        ["Quit"] = ["Quit", "Выход", "Salir", "退出"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];

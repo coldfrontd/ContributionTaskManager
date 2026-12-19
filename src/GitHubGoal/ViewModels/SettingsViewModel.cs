@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitHubGoal.Core.Models;
 using GitHubGoal.Core.Services;
+using GitHubGoal.Core.Utilities;
 
 namespace GitHubGoal.ViewModels;
 
@@ -114,8 +115,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     public bool IsConnected => !SignedOut && _contributions.IsSignedIn;
 
     public string ConnectionStatus => IsConnected
-        ? $"Connected as {_contributions.CurrentUser?.Login ?? _settings.Current.LastKnownLogin ?? "your account"}"
-        : "Not connected";
+        ? $"{LocalizationCatalog.Get("Connected as", Language)} {_contributions.CurrentUser?.Login ?? _settings.Current.LastKnownLogin ?? "your account"}"
+        : LocalizationCatalog.Get("Not connected", Language);
 
     [RelayCommand]
     private void Disconnect()
@@ -201,6 +202,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         Persist(s => s.Language = value switch { 1 => "ru", 2 => "es", 3 => "zh-CN", _ => "en" });
         OnPropertyChanged(nameof(Language));
+        OnPropertyChanged(nameof(ConnectionStatus));
     }
 
     partial void OnDailyGoalChanged(int value) => Persist(s => s.DailyGoal = Math.Max(GoalProgress.MinimumGoal, value));

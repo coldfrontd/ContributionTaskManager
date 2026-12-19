@@ -1,5 +1,6 @@
 using GitHubGoal.Core.Models;
 using GitHubGoal.Core.Services;
+using GitHubGoal.Core.Utilities;
 using GitHubGoal.Interop;
 using GitHubGoal.ViewModels;
 using GitHubGoal.Views;
@@ -127,21 +128,23 @@ public partial class App : Application
     private IReadOnlyList<TrayIcon.MenuEntry> BuildTrayMenu()
     {
         var status = _viewModel.IsSignedIn
-            ? $"Today: {_viewModel.Count} / {_viewModel.Goal}"
-            : "Not signed in";
+            ? $"{T("Today:")} {_viewModel.Count} / {_viewModel.Goal}"
+            : T("Not signed in");
 
         return
         [
-            TrayIcon.MenuEntry.Header("GitHub Contributions"),
+            TrayIcon.MenuEntry.Header(T("GitHub Contributions")),
             TrayIcon.MenuEntry.Header(status),
             TrayIcon.MenuEntry.Separator,
-            new TrayIcon.MenuEntry("Open Widget", ShowWidget),
-            new TrayIcon.MenuEntry("Refresh", () => Dispatch(() => _ = _viewModel.RefreshAsync()), IsEnabled: _viewModel.IsSignedIn),
-            new TrayIcon.MenuEntry("Settings", () => Dispatch(ShowSettings)),
+            new TrayIcon.MenuEntry(T("Open Widget"), ShowWidget),
+            new TrayIcon.MenuEntry(T("Refresh"), () => Dispatch(() => _ = _viewModel.RefreshAsync()), IsEnabled: _viewModel.IsSignedIn),
+            new TrayIcon.MenuEntry(T("Settings"), () => Dispatch(ShowSettings)),
             TrayIcon.MenuEntry.Separator,
-            new TrayIcon.MenuEntry("Quit", () => Dispatch(Quit)),
+            new TrayIcon.MenuEntry(T("Quit"), () => Dispatch(Quit)),
         ];
     }
+
+    private string T(string text) => LocalizationCatalog.Translate(text, _settings.Current.Language);
 
     private void UpdateTrayTooltip() => _tray?.SetTooltip(_viewModel.TrayTooltip);
 
