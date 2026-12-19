@@ -46,6 +46,7 @@ public static class LocalizationCatalog
         ["Russian"] = ["Russian", "Русский", "Ruso", "俄语"],
         ["Spanish"] = ["Spanish", "Испанский", "Español", "西班牙语"],
         ["Chinese (Simplified)"] = ["Chinese (Simplified)", "Китайский (упрощённый)", "Chino simplificado", "简体中文"],
+        ["GitHub Goal"] = ["GitHub Goal", "GitHub Цели", "Objetivo de GitHub", "GitHub 目标"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
