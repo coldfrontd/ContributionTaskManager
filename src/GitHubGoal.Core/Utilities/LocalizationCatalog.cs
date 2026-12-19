@@ -87,6 +87,7 @@ public static class LocalizationCatalog
         ["Disconnect"] = ["Disconnect", "Отключить", "Desconectar", "断开连接"],
         ["Licence key"] = ["Licence key", "Лицензионный ключ", "Clave de licencia", "许可证密钥"],
         ["Activate"] = ["Activate", "Активировать", "Activar", "激活"],
+        ["Remove"] = ["Remove", "Удалить", "Eliminar", "移除"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
