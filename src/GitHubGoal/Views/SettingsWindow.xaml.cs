@@ -21,7 +21,7 @@ public sealed partial class SettingsWindow : Window
         ViewModel = viewModel;
 
         InitializeComponent();
-        Loaded += (_, _) => LocalizationApplier.Apply(RootGrid, ViewModel.Language);
+        RootGrid.Loaded += (_, _) => LocalizationApplier.Apply(RootGrid, ViewModel.Language);
         ViewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ViewModel.LanguageIndex))

@@ -147,3 +147,34 @@ public sealed class SettingsServiceTests : IDisposable
         Assert.False(File.Exists(_path + ".tmp"));
     }
 }
+
+
+// Language preferences are part of the persisted, non-secret application settings.
+public partial class SettingsServiceTests
+{
+    [Theory]
+    [InlineData("en")]
+    [InlineData("ru")]
+    [InlineData("es")]
+    [InlineData("zh-CN")]
+    public void Language_is_round_tripped(string language)
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "settings.json");
+        try
+        {
+            var service = new SettingsService(path);
+            service.Load();
+            var settings = service.Current;
+            settings.Language = language;
+            service.Save(settings);
+
+            var reloaded = new SettingsService(path);
+            Assert.Equal(language, reloaded.Load().Language);
+        }
+        finally
+        {
+            var directory = Path.GetDirectoryName(path)!;
+            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
+    }
+}

@@ -206,6 +206,8 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    public void ApplyLocalization() => LocalizationApplier.Apply(RootGrid, _settings.Current.Language);
+
     public void ApplyTheme()
     {
         RootGrid.RequestedTheme = _settings.Current.Theme switch

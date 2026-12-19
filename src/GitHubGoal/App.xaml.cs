@@ -202,6 +202,7 @@ public partial class App : Application
     {
         _viewModel.ApplySettings();
         _window?.ApplyTheme();
+        _window?.ApplyLocalization();
         _window?.ApplyAlwaysOnTop(_settings.Current.AlwaysOnTop);
 
         if (!_contributions.IsSignedIn)
