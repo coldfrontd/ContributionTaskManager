@@ -83,6 +83,7 @@ public static class LocalizationCatalog
         ["Launch at startup"] = ["Launch at startup", "Запускать при старте", "Iniciar al arrancar", "开机启动"],
         ["Automatic refresh"] = ["Automatic refresh", "Автообновление", "Actualización automática", "自动刷新"],
         ["Refresh interval"] = ["Refresh interval", "Интервал обновления", "Intervalo de actualización", "刷新间隔"],
+        ["Connected as"] = ["Connected as", "Подключено как", "Conectado como", "已连接为"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
