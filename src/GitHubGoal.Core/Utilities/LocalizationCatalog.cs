@@ -52,6 +52,7 @@ public static class LocalizationCatalog
         ["Daily goal completed"] = ["Daily goal completed", "Дневная цель достигнута", "Objetivo diario completado", "每日目标已完成"],
         ["contributions to goal"] = ["contributions to goal", "до цели", "contribuciones para la meta", "次贡献即可达成目标"],
         ["Updated"] = ["Updated", "Обновлено", "Actualizado", "已更新"],
+        ["Last updated"] = ["Last updated", "Последнее обновление", "Última actualización", "上次更新"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
