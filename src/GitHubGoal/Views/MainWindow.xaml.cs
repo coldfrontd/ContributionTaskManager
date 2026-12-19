@@ -85,6 +85,7 @@ public sealed partial class MainWindow : Window
         _settings = settings;
 
         InitializeComponent();
+        RootGrid.Loaded += (_, _) => ApplyLocalization();
 
         ConfigureWindow();
         ApplyTheme();
@@ -205,6 +206,8 @@ public sealed partial class MainWindow : Window
             // Leave SystemBackdrop null; GlassCard still renders a usable frosted card.
         }
     }
+
+    public void ApplyLocalization() => LocalizationApplier.Apply(RootGrid, _settings.Current.Language);
 
     public void ApplyTheme()
     {

@@ -165,6 +165,10 @@ handled by this repo:
    `tools/GeneratePri.targets` drives `makepri.exe` from the
    `Microsoft.Windows.SDK.BuildTools` package to produce it.
 
+## Languages
+
+The interface supports English, Russian, Spanish, and Simplified Chinese. Choose a language at the top of **Settings**; the choice is saved in the local settings file and applied to the widget and settings window immediately. Existing installations default to English. Language preferences are display-only and do not change GitHub account or repository data.
+
 ## Behaviour notes
 
 - **Always on top** is on by default and toggleable in Settings.

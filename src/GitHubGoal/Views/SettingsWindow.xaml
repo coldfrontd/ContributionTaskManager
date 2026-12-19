@@ -40,6 +40,19 @@
         <ScrollViewer Grid.Row="1" Padding="16,0,16,16">
             <StackPanel Spacing="18">
 
+                <!-- Language selector: persisted immediately and applied without restarting. -->
+                <Border Padding="12" CornerRadius="8" Background="{ThemeResource TrackBrush}" BorderThickness="1" BorderBrush="{ThemeResource DividerBrush}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Language" VerticalAlignment="Center" FontSize="13" />
+                        <ComboBox Grid.Column="1" Width="170" SelectedIndex="{x:Bind ViewModel.LanguageIndex, Mode=TwoWay}" AutomationProperties.Name="Language">
+                            <ComboBoxItem Content="English" />
+                            <ComboBoxItem Content="Русский" />
+                            <ComboBoxItem Content="Español" />
+                            <ComboBoxItem Content="简体中文" />
+                        </ComboBox>
+                    </Grid>
+                </Border>
+
                 <!-- ==================== Subscription ==================== -->
                 <StackPanel Spacing="8">
                     <StackPanel Orientation="Horizontal" Spacing="6">

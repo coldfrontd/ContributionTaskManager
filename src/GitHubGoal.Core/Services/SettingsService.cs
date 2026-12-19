@@ -102,6 +102,7 @@ public sealed class SettingsService : ISettingsService
     /// <summary>Clamps values that a hand-edited file could put out of range.</summary>
     private static AppSettings Sanitize(AppSettings settings)
     {
+        if (settings.Language is not ("en" or "ru" or "es" or "zh-CN")) settings.Language = "en";
         settings.DailyGoal = Math.Clamp(settings.DailyGoal, GoalProgress.MinimumGoal, 999);
         settings.GlassIntensity = Math.Clamp(settings.GlassIntensity, 0d, 1d);
         settings.RefreshIntervalMinutes = Math.Clamp(settings.RefreshIntervalMinutes, 1, 24 * 60);

@@ -1,0 +1,37 @@
+name: Windows CI
+
+on:
+  push:
+    branches:
+      - feature/multilingual-polish-50-commits
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore solution
+        run: dotnet restore ContributionTaskManager.sln
+
+      - name: Build solution
+        run: dotnet build ContributionTaskManager.sln --configuration Release --no-restore
+
+      - name: Run core tests
+        run: dotnet test tests/GitHubGoal.Core.Tests/GitHubGoal.Core.Tests.csproj --configuration Release --no-build --property:Platform=x64 --logger "console;verbosity=normal"
