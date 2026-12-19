@@ -68,6 +68,7 @@ public static class LocalizationCatalog
         ["Offline"] = ["Offline", "Не в сети", "Sin conexión", "离线"],
         ["Subscription"] = ["Subscription", "Подписка", "Suscripción", "订阅"],
         ["Appearance"] = ["Appearance", "Внешний вид", "Apariencia", "外观"],
+        ["Behavior"] = ["Behavior", "Поведение", "Comportamiento", "行为"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
