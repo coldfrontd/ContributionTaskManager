@@ -85,6 +85,7 @@ public sealed partial class MainWindow : Window
         _settings = settings;
 
         InitializeComponent();
+        RootGrid.Loaded += (_, _) => ApplyLocalization();
 
         ConfigureWindow();
         ApplyTheme();

@@ -5,7 +5,6 @@ public static class LocalizationCatalog
 {
     private static readonly IReadOnlyDictionary<string, string[]> Entries = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
     {
-        ["Settings"] = ["Settings", "Настройки", "Configuración", "设置"],
         ["Subscription"] = ["Subscription", "Подписка", "Suscripción", "订阅"],
         ["GitHub"] = ["GitHub", "GitHub", "GitHub", "GitHub"],
         ["Daily goal"] = ["Daily goal", "Дневная цель", "Objetivo diario", "每日目标"],

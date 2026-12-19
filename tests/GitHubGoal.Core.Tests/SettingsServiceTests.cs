@@ -4,7 +4,7 @@ using Xunit;
 
 namespace GitHubGoal.Core.Tests;
 
-public sealed class SettingsServiceTests : IDisposable
+public sealed partial class SettingsServiceTests : IDisposable
 {
     private readonly string _directory;
     private readonly string _path;
@@ -150,7 +150,7 @@ public sealed class SettingsServiceTests : IDisposable
 
 
 // Language preferences are part of the persisted, non-secret application settings.
-public partial class SettingsServiceTests
+public sealed partial class SettingsServiceTests
 {
     [Theory]
     [InlineData("en")]
