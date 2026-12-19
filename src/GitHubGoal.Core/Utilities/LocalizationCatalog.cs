@@ -6,6 +6,7 @@ public static class LocalizationCatalog
     private static readonly IReadOnlyDictionary<string, string[]> Entries = new Dictionary<string, string[]>
     {
         ["app.title"] = ["GitHub Goal", "GitHub Цели", "Objetivo de GitHub", "GitHub 目标"],
+        ["settings.title"] = ["Settings", "Настройки", "Configuración", "设置"],
     };
 
     public static string Get(string key, string? language = null)
