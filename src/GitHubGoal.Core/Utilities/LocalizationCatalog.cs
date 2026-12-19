@@ -57,6 +57,7 @@ public static class LocalizationCatalog
         ["No active streak"] = ["No active streak", "Нет активной серии", "Sin racha activa", "暂无连续记录"],
         ["Refresh"] = ["Refresh", "Обновить", "Actualizar", "刷新"],
         ["Hide to tray"] = ["Hide to tray", "Свернуть в трей", "Ocultar en la bandeja", "隐藏到托盘"],
+        ["Open settings"] = ["Open settings", "Открыть настройки", "Abrir configuración", "打开设置"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
