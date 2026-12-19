@@ -66,6 +66,7 @@ public static class LocalizationCatalog
         ["Something went wrong"] = ["Something went wrong", "Что-то пошло не так", "Algo salió mal", "出了点问题"],
         ["Online"] = ["Online", "В сети", "En línea", "在线"],
         ["Offline"] = ["Offline", "Не в сети", "Sin conexión", "离线"],
+        ["Subscription"] = ["Subscription", "Подписка", "Suscripción", "订阅"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
