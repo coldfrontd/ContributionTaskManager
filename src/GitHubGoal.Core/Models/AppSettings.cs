@@ -23,6 +23,9 @@ public sealed class AppSettings
     /// <summary>Goal presets offered in Settings; any other value is treated as "Custom".</summary>
     public static readonly int[] GoalPresets = [1, 3, 5, 10, 15, 20];
 
+    /// <summary>UI language: en, ru, es, or zh-CN. Defaults to English for existing installs.</summary>
+    public string Language { get; set; } = "en";
+
     public int DailyGoal { get; set; } = 10;
 
     public AppTheme Theme { get; set; } = AppTheme.System;

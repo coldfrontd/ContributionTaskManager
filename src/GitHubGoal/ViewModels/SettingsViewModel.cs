@@ -39,6 +39,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
         var current = settings.Current;
 
+        _languageIndex = current.Language switch { "ru" => 1, "es" => 2, "zh-CN" => 3, _ => 0 };
         _dailyGoal = current.DailyGoal;
         _themeIndex = (int)current.Theme;
         _accentIndex = (int)current.Accent;
@@ -70,6 +71,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     public void RequestMove(ScreenPosition position) => MoveWidgetRequested?.Invoke(position);
 
     public IReadOnlyList<int> GoalPresets => AppSettings.GoalPresets;
+
+    [ObservableProperty]
+    private int _languageIndex;
+
+    public string Language => LanguageIndex switch { 1 => "ru", 2 => "es", 3 => "zh-CN", _ => "en" };
 
     [ObservableProperty]
     private int _dailyGoal;
@@ -190,6 +196,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     }
 
     // --- persistence ------------------------------------------------------
+
+    partial void OnLanguageIndexChanged(int value)
+    {
+        Persist(s => s.Language = value switch { 1 => "ru", 2 => "es", 3 => "zh-CN", _ => "en" });
+        OnPropertyChanged(nameof(Language));
+    }
 
     partial void OnDailyGoalChanged(int value) => Persist(s => s.DailyGoal = Math.Max(GoalProgress.MinimumGoal, value));
 

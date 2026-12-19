@@ -1,4 +1,5 @@
 using GitHubGoal.Core.Models;
+using GitHubGoal.Core.Utilities;
 using GitHubGoal.Interop;
 using GitHubGoal.ViewModels;
 using Microsoft.UI.Composition.SystemBackdrops;
@@ -20,6 +21,12 @@ public sealed partial class SettingsWindow : Window
         ViewModel = viewModel;
 
         InitializeComponent();
+        Loaded += (_, _) => LocalizationApplier.Apply(RootGrid, ViewModel.Language);
+        ViewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ViewModel.LanguageIndex))
+                LocalizationApplier.Apply(RootGrid, ViewModel.Language);
+        };
 
         Title = "GitHub Goal — Settings";
 
