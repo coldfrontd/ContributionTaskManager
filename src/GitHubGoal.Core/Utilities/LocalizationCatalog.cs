@@ -85,6 +85,7 @@ public static class LocalizationCatalog
         ["Refresh interval"] = ["Refresh interval", "Интервал обновления", "Intervalo de actualización", "刷新间隔"],
         ["Connected as"] = ["Connected as", "Подключено как", "Conectado como", "已连接为"],
         ["Disconnect"] = ["Disconnect", "Отключить", "Desconectar", "断开连接"],
+        ["Licence key"] = ["Licence key", "Лицензионный ключ", "Clave de licencia", "许可证密钥"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
