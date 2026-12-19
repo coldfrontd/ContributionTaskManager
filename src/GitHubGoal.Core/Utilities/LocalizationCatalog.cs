@@ -79,6 +79,7 @@ public static class LocalizationCatalog
         ["Custom"] = ["Custom", "Свой", "Personalizado", "自定义"],
         ["Glass intensity"] = ["Glass intensity", "Интенсивность стекла", "Intensidad del cristal", "玻璃效果强度"],
         ["Reduce motion"] = ["Reduce motion", "Уменьшить анимацию", "Reducir movimiento", "减少动画"],
+        ["Always on top"] = ["Always on top", "Поверх всех окон", "Siempre visible", "窗口置顶"],
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "ru", "es", "zh-CN"];
