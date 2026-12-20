@@ -40,3 +40,5 @@ public partial class RelativeTimeTests { [Fact] public void One_hour_minus_one_s
 public partial class RelativeTimeTests { [Fact] public void Twenty_three_hours_uses_hour_unit() => Assert.Equal("23 hours ago", RelativeTime.Describe(Now.AddHours(-23), Now)); }
 
 public partial class RelativeTimeTests { [Fact] public void One_day_minus_one_second_is_twenty_three_hours() => Assert.Equal("23 hours ago", RelativeTime.Describe(Now.AddSeconds(-86399), Now)); }
+
+public partial class RelativeTimeTests { [Fact] public void Seven_days_is_reported_as_seven_days() => Assert.Equal("7 days ago", RelativeTime.Describe(Now.AddDays(-7), Now)); }
