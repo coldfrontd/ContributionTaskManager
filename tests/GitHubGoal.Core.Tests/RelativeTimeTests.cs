@@ -30,3 +30,5 @@ public partial class RelativeTimeTests
         Assert.Equal("just now", RelativeTime.Describe(Now.AddSeconds(5), Now));
     }
 }
+
+public partial class RelativeTimeTests { [Fact] public void Ninety_seconds_is_one_minute() => Assert.Equal("1 min ago", RelativeTime.Describe(Now.AddSeconds(-90), Now)); }
