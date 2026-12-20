@@ -23,6 +23,8 @@ public static class ContributionHeatmap
     public static IReadOnlyList<IReadOnlyList<HeatmapCell>> Build(
         ContributionCalendar calendar, DateOnly asOf, int weeks = DefaultWeeks)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(weeks, 1);
+
         var lastSunday = asOf.AddDays(-(int)asOf.DayOfWeek);
         var firstSunday = lastSunday.AddDays(-7 * (weeks - 1));
         var maxCount = MaxCount(calendar);

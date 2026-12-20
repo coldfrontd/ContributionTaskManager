@@ -16,6 +16,8 @@ public static class GoalStreak
     /// </summary>
     public static int Compute(ContributionCalendar calendar, int goal, DateOnly asOf)
     {
+        goal = Math.Max(GoalProgress.MinimumGoal, goal);
+
         if (calendar.Days.Count == 0)
         {
             return 0;

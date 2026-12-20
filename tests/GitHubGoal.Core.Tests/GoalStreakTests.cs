@@ -5,7 +5,7 @@ using Xunit;
 
 namespace GitHubGoal.Core.Tests;
 
-public sealed class GoalStreakTests
+public sealed partial class GoalStreakTests
 {
     private static readonly DateOnly Today = new(2026, 8, 24);
 
@@ -77,3 +77,23 @@ public sealed class GoalStreakTests
         Assert.Equal(1, GoalStreak.Compute(calendar, goal: 5, Today));
     }
 }
+
+public sealed partial class GoalStreakTests { [Fact] public void Zero_goal_is_normalized_to_one() => Assert.Equal(0, GoalStreak.Compute(Calendar((0, 0), (1, 5)), 0, Today)); }
+
+public sealed partial class GoalStreakTests { [Fact] public void Negative_goal_does_not_count_zero_days() => Assert.Equal(0, GoalStreak.Compute(Calendar((0, 0), (1, 0)), -3, Today)); }
+
+public sealed partial class GoalStreakTests { [Fact] public void Missing_current_day_breaks_streak() => Assert.Equal(0, GoalStreak.Compute(Calendar((1, 10), (2, 10)), 5, Today)); }
+
+public sealed partial class GoalStreakTests { [Fact] public void Entry_order_does_not_change_streak() => Assert.Equal(3, GoalStreak.Compute(Calendar((2, 5), (0, 5), (1, 5)), 5, Today)); }
+
+public sealed partial class GoalStreakTests { [Fact] public void Counts_equal_to_goal_are_successful() => Assert.Equal(3, GoalStreak.Compute(Calendar((0, 5), (1, 5), (2, 5)), 5, Today)); }
+
+public sealed partial class GoalStreakTests { [Fact] public void Zero_contribution_day_breaks_streak() => Assert.Equal(1, GoalStreak.Compute(Calendar((0, 5), (1, 0), (2, 5)), 5, Today)); }
+
+public sealed partial class GoalStreakTests { [Fact] public void Missing_intermediate_date_breaks_streak() => Assert.Equal(1, GoalStreak.Compute(Calendar((0, 5), (2, 5), (3, 5)), 5, Today)); }
+
+public sealed partial class GoalStreakTests { [Fact] public void Streak_can_reach_earliest_available_date() => Assert.Equal(3, GoalStreak.Compute(Calendar((0, 5), (1, 5), (2, 5)), 5, Today)); }
+
+public sealed partial class GoalStreakTests { [Fact] public void Streak_does_not_extend_beyond_fetched_window() => Assert.Equal(2, GoalStreak.Compute(Calendar((0, 5), (1, 5)), 5, Today)); }
+
+public sealed partial class GoalStreakTests { [Fact] public void Empty_calendar_has_zero_streak_for_positive_goal() => Assert.Equal(0, GoalStreak.Compute(ContributionCalendar.Empty, 1, Today)); }

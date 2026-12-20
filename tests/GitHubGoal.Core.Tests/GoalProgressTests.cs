@@ -3,7 +3,7 @@ using Xunit;
 
 namespace GitHubGoal.Core.Tests;
 
-public class GoalProgressTests
+public partial class GoalProgressTests
 {
     [Theory]
     [InlineData(0, 10, 0)]
@@ -94,3 +94,23 @@ public class GoalProgressTests
         Assert.Equal("7 / 10", new GoalProgress(7, 10).ToString());
     }
 }
+
+public partial class GoalProgressTests { [Fact] public void Negative_goal_is_coerced_to_minimum() => Assert.Equal(GoalProgress.MinimumGoal, new GoalProgress(3, -20).Goal); }
+
+public partial class GoalProgressTests { [Fact] public void One_contribution_goal_reaches_one_hundred_percent() => Assert.Equal(100, new GoalProgress(1, 1).Percent); }
+
+public partial class GoalProgressTests { [Fact] public void Twelve_and_a_half_percent_rounds_up() => Assert.Equal(13, new GoalProgress(1, 8).Percent); }
+
+public partial class GoalProgressTests { [Fact] public void Thirty_seven_and_a_half_percent_rounds_up() => Assert.Equal(38, new GoalProgress(3, 8).Percent); }
+
+public partial class GoalProgressTests { [Fact] public void Completed_goal_has_completed_text() => Assert.Equal("Goal completed", new GoalProgress(10, 10).RemainingText); }
+
+public partial class GoalProgressTests { [Fact] public void Exceeded_goal_has_exceeded_text() => Assert.Equal("Goal exceeded", new GoalProgress(11, 10).RemainingText); }
+
+public partial class GoalProgressTests { [Fact] public void Negative_contributions_have_zero_fraction() => Assert.Equal(0d, new GoalProgress(-5, 10).Fraction); }
+
+public partial class GoalProgressTests { [Fact] public void Negative_contributions_have_zero_raw_fraction() => Assert.Equal(0d, new GoalProgress(-5, 10).RawFraction); }
+
+public partial class GoalProgressTests { [Fact] public void Zero_contributions_is_not_complete() { var p = new GoalProgress(0, 10); Assert.False(p.IsComplete); Assert.False(p.IsExceeded); } }
+
+public partial class GoalProgressTests { [Fact] public void Large_valid_goal_keeps_remaining_count_exact() => Assert.Equal(998, new GoalProgress(1, 999).Remaining); }
