@@ -94,3 +94,5 @@ public partial class GoalProgressTests
         Assert.Equal("7 / 10", new GoalProgress(7, 10).ToString());
     }
 }
+
+public partial class GoalProgressTests { [Fact] public void Negative_goal_is_coerced_to_minimum() => Assert.Equal(GoalProgress.MinimumGoal, new GoalProgress(3, -20).Goal); }
