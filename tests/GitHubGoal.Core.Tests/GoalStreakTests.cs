@@ -79,3 +79,5 @@ public sealed partial class GoalStreakTests
 }
 
 public sealed partial class GoalStreakTests { [Fact] public void Zero_goal_is_normalized_to_one() => Assert.Equal(0, GoalStreak.Compute(Calendar((0, 0), (1, 5)), 0, Today)); }
+
+public sealed partial class GoalStreakTests { [Fact] public void Negative_goal_does_not_count_zero_days() => Assert.Equal(0, GoalStreak.Compute(Calendar((0, 0), (1, 0)), -3, Today)); }
