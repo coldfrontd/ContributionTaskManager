@@ -95,3 +95,5 @@ public sealed partial class GoalStreakTests { [Fact] public void Missing_interme
 public sealed partial class GoalStreakTests { [Fact] public void Streak_can_reach_earliest_available_date() => Assert.Equal(3, GoalStreak.Compute(Calendar((0, 5), (1, 5), (2, 5)), 5, Today)); }
 
 public sealed partial class GoalStreakTests { [Fact] public void Streak_does_not_extend_beyond_fetched_window() => Assert.Equal(2, GoalStreak.Compute(Calendar((0, 5), (1, 5)), 5, Today)); }
+
+public sealed partial class GoalStreakTests { [Fact] public void Empty_calendar_has_zero_streak_for_positive_goal() => Assert.Equal(0, GoalStreak.Compute(ContributionCalendar.Empty, 1, Today)); }
