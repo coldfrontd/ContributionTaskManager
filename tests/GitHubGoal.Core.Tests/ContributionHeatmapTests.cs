@@ -117,3 +117,5 @@ public sealed partial class ContributionHeatmapTests { [Fact] public void Quarte
 public sealed partial class ContributionHeatmapTests { [Fact] public void Half_of_peak_count_maps_to_level_three() { var calendar = new ContributionCalendar([new ContributionDay(Today, 8), new ContributionDay(Today.AddDays(-1), 4)], 12); var grid = ContributionHeatmap.Build(calendar, Today, 1); Assert.Equal(3, grid[^1].Single(c => c.Date == Today.AddDays(-1)).Level); } }
 
 public sealed partial class ContributionHeatmapTests { [Fact] public void Three_quarters_of_peak_count_maps_to_level_four() { var calendar = new ContributionCalendar([new ContributionDay(Today, 8), new ContributionDay(Today.AddDays(-1), 6)], 14); var grid = ContributionHeatmap.Build(calendar, Today, 1); Assert.Equal(4, grid[^1].Single(c => c.Date == Today.AddDays(-1)).Level); } }
+
+public sealed partial class ContributionHeatmapTests { [Fact] public void Missing_calendar_date_renders_as_zero_level() { var grid = ContributionHeatmap.Build(ContributionCalendar.Empty, Today, 1); Assert.Equal(0, grid[^1].Single(c => c.Date == Today).Level); } }
