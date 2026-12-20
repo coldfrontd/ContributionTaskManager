@@ -44,3 +44,5 @@ public partial class RelativeTimeTests { [Fact] public void One_day_minus_one_se
 public partial class RelativeTimeTests { [Fact] public void Seven_days_is_reported_as_seven_days() => Assert.Equal("7 days ago", RelativeTime.Describe(Now.AddDays(-7), Now)); }
 
 public partial class RelativeTimeTests { [Fact] public void Future_timestamp_with_different_offset_is_current() { var future = Now.ToOffset(TimeSpan.FromHours(3)).AddSeconds(10); Assert.Equal("just now", RelativeTime.Describe(future, Now)); } }
+
+public partial class RelativeTimeTests { [Fact] public void Equivalent_instants_with_different_offsets_are_current() => Assert.Equal("just now", RelativeTime.Describe(Now.ToOffset(TimeSpan.FromHours(5)), Now)); }
