@@ -100,3 +100,5 @@ public partial class GoalProgressTests { [Fact] public void Negative_goal_is_coe
 public partial class GoalProgressTests { [Fact] public void One_contribution_goal_reaches_one_hundred_percent() => Assert.Equal(100, new GoalProgress(1, 1).Percent); }
 
 public partial class GoalProgressTests { [Fact] public void Twelve_and_a_half_percent_rounds_up() => Assert.Equal(13, new GoalProgress(1, 8).Percent); }
+
+public partial class GoalProgressTests { [Fact] public void Thirty_seven_and_a_half_percent_rounds_up() => Assert.Equal(38, new GoalProgress(3, 8).Percent); }
