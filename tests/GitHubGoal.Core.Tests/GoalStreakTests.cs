@@ -87,3 +87,5 @@ public sealed partial class GoalStreakTests { [Fact] public void Missing_current
 public sealed partial class GoalStreakTests { [Fact] public void Entry_order_does_not_change_streak() => Assert.Equal(3, GoalStreak.Compute(Calendar((2, 5), (0, 5), (1, 5)), 5, Today)); }
 
 public sealed partial class GoalStreakTests { [Fact] public void Counts_equal_to_goal_are_successful() => Assert.Equal(3, GoalStreak.Compute(Calendar((0, 5), (1, 5), (2, 5)), 5, Today)); }
+
+public sealed partial class GoalStreakTests { [Fact] public void Zero_contribution_day_breaks_streak() => Assert.Equal(1, GoalStreak.Compute(Calendar((0, 5), (1, 0), (2, 5)), 5, Today)); }
