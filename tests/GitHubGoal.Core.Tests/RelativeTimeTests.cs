@@ -3,7 +3,7 @@ using Xunit;
 
 namespace GitHubGoal.Core.Tests;
 
-public class RelativeTimeTests
+public partial class RelativeTimeTests
 {
     private static readonly DateTimeOffset Now = new(2026, 6, 15, 12, 0, 0, TimeSpan.Zero);
 
