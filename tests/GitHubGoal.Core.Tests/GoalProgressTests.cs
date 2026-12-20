@@ -104,3 +104,5 @@ public partial class GoalProgressTests { [Fact] public void Twelve_and_a_half_pe
 public partial class GoalProgressTests { [Fact] public void Thirty_seven_and_a_half_percent_rounds_up() => Assert.Equal(38, new GoalProgress(3, 8).Percent); }
 
 public partial class GoalProgressTests { [Fact] public void Completed_goal_has_completed_text() => Assert.Equal("Goal completed", new GoalProgress(10, 10).RemainingText); }
+
+public partial class GoalProgressTests { [Fact] public void Exceeded_goal_has_exceeded_text() => Assert.Equal("Goal exceeded", new GoalProgress(11, 10).RemainingText); }
