@@ -77,3 +77,5 @@ public sealed partial class GoalStreakTests
         Assert.Equal(1, GoalStreak.Compute(calendar, goal: 5, Today));
     }
 }
+
+public sealed partial class GoalStreakTests { [Fact] public void Zero_goal_is_normalized_to_one() => Assert.Equal(0, GoalStreak.Compute(Calendar((0, 0), (1, 5)), 0, Today)); }
