@@ -107,3 +107,5 @@ public sealed partial class ContributionHeatmapTests { [Fact] public void Zero_w
 public sealed partial class ContributionHeatmapTests { [Fact] public void Negative_weeks_is_rejected() => Assert.Throws<ArgumentOutOfRangeException>(() => ContributionHeatmap.Build(ContributionCalendar.Empty, Today, -1)); }
 
 public sealed partial class ContributionHeatmapTests { [Fact] public void Default_window_contains_twelve_weeks() => Assert.Equal(ContributionHeatmap.DefaultWeeks, ContributionHeatmap.Build(ContributionCalendar.Empty, Today).Count); }
+
+public sealed partial class ContributionHeatmapTests { [Fact] public void Adjacent_cells_are_consecutive_dates() { var dates = ContributionHeatmap.Build(ContributionCalendar.Empty, Today, 2).SelectMany(c => c).Where(c => c.Date is not null).Select(c => c.Date!.Value).ToArray(); for (var i = 1; i < dates.Length; i++) Assert.Equal(dates[i - 1].AddDays(1), dates[i]); } }
