@@ -109,3 +109,5 @@ public sealed partial class ContributionHeatmapTests { [Fact] public void Negati
 public sealed partial class ContributionHeatmapTests { [Fact] public void Default_window_contains_twelve_weeks() => Assert.Equal(ContributionHeatmap.DefaultWeeks, ContributionHeatmap.Build(ContributionCalendar.Empty, Today).Count); }
 
 public sealed partial class ContributionHeatmapTests { [Fact] public void Adjacent_cells_are_consecutive_dates() { var dates = ContributionHeatmap.Build(ContributionCalendar.Empty, Today, 2).SelectMany(c => c).Where(c => c.Date is not null).Select(c => c.Date!.Value).ToArray(); for (var i = 1; i < dates.Length; i++) Assert.Equal(dates[i - 1].AddDays(1), dates[i]); } }
+
+public sealed partial class ContributionHeatmapTests { [Fact] public void Any_positive_count_gets_level_one_or_higher() { var calendar = new ContributionCalendar([new ContributionDay(Today, 8), new ContributionDay(Today.AddDays(-1), 1)], 9); var grid = ContributionHeatmap.Build(calendar, Today, 1); Assert.Equal(1, grid[^1].Single(c => c.Date == Today.AddDays(-1)).Level); } }
