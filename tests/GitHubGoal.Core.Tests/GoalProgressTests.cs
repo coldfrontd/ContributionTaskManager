@@ -96,3 +96,5 @@ public partial class GoalProgressTests
 }
 
 public partial class GoalProgressTests { [Fact] public void Negative_goal_is_coerced_to_minimum() => Assert.Equal(GoalProgress.MinimumGoal, new GoalProgress(3, -20).Goal); }
+
+public partial class GoalProgressTests { [Fact] public void One_contribution_goal_reaches_one_hundred_percent() => Assert.Equal(100, new GoalProgress(1, 1).Percent); }
