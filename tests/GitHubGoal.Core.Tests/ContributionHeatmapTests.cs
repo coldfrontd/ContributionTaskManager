@@ -119,3 +119,5 @@ public sealed partial class ContributionHeatmapTests { [Fact] public void Half_o
 public sealed partial class ContributionHeatmapTests { [Fact] public void Three_quarters_of_peak_count_maps_to_level_four() { var calendar = new ContributionCalendar([new ContributionDay(Today, 8), new ContributionDay(Today.AddDays(-1), 6)], 14); var grid = ContributionHeatmap.Build(calendar, Today, 1); Assert.Equal(4, grid[^1].Single(c => c.Date == Today.AddDays(-1)).Level); } }
 
 public sealed partial class ContributionHeatmapTests { [Fact] public void Missing_calendar_date_renders_as_zero_level() { var grid = ContributionHeatmap.Build(ContributionCalendar.Empty, Today, 1); Assert.Equal(0, grid[^1].Single(c => c.Date == Today).Level); } }
+
+public sealed partial class ContributionHeatmapTests { [Fact] public void All_zero_counts_produce_only_level_zero_cells() { var calendar = new ContributionCalendar([new ContributionDay(Today, 0)], 0); var cells = ContributionHeatmap.Build(calendar, Today, 1).SelectMany(c => c).Where(c => c.Date is not null); Assert.All(cells, c => Assert.Equal(0, c.Level)); } }
