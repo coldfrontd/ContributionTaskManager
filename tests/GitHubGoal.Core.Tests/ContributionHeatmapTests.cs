@@ -103,3 +103,5 @@ public sealed partial class ContributionHeatmapTests
 }
 
 public sealed partial class ContributionHeatmapTests { [Fact] public void Zero_weeks_is_rejected() => Assert.Throws<ArgumentOutOfRangeException>(() => ContributionHeatmap.Build(ContributionCalendar.Empty, Today, 0)); }
+
+public sealed partial class ContributionHeatmapTests { [Fact] public void Negative_weeks_is_rejected() => Assert.Throws<ArgumentOutOfRangeException>(() => ContributionHeatmap.Build(ContributionCalendar.Empty, Today, -1)); }
