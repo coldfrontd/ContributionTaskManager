@@ -178,3 +178,5 @@ public sealed partial class SettingsServiceTests
         }
     }
 }
+
+public sealed partial class SettingsServiceTests { [Fact] public void New_settings_default_to_english() => Assert.Equal("en", new SettingsService(_path).Load().Language); }
