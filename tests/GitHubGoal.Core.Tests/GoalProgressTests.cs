@@ -112,3 +112,5 @@ public partial class GoalProgressTests { [Fact] public void Negative_contributio
 public partial class GoalProgressTests { [Fact] public void Negative_contributions_have_zero_raw_fraction() => Assert.Equal(0d, new GoalProgress(-5, 10).RawFraction); }
 
 public partial class GoalProgressTests { [Fact] public void Zero_contributions_is_not_complete() { var p = new GoalProgress(0, 10); Assert.False(p.IsComplete); Assert.False(p.IsExceeded); } }
+
+public partial class GoalProgressTests { [Fact] public void Large_valid_goal_keeps_remaining_count_exact() => Assert.Equal(998, new GoalProgress(1, 999).Remaining); }
