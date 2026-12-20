@@ -5,7 +5,7 @@ using Xunit;
 
 namespace GitHubGoal.Core.Tests;
 
-public sealed class ContributionHeatmapTests
+public sealed partial class ContributionHeatmapTests
 {
     // A Monday, chosen deliberately so "asOf" is not itself a week boundary.
     private static readonly DateOnly Today = new(2026, 8, 24);
