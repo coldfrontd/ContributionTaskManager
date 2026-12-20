@@ -34,3 +34,5 @@ public partial class RelativeTimeTests
 public partial class RelativeTimeTests { [Fact] public void Ninety_seconds_is_one_minute() => Assert.Equal("1 min ago", RelativeTime.Describe(Now.AddSeconds(-90), Now)); }
 
 public partial class RelativeTimeTests { [Fact] public void Fifty_nine_minutes_uses_minute_unit() => Assert.Equal("59 min ago", RelativeTime.Describe(Now.AddMinutes(-59), Now)); }
+
+public partial class RelativeTimeTests { [Fact] public void One_hour_minus_one_second_is_fifty_nine_minutes() => Assert.Equal("59 min ago", RelativeTime.Describe(Now.AddSeconds(-3599), Now)); }
