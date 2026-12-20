@@ -108,3 +108,5 @@ public partial class GoalProgressTests { [Fact] public void Completed_goal_has_c
 public partial class GoalProgressTests { [Fact] public void Exceeded_goal_has_exceeded_text() => Assert.Equal("Goal exceeded", new GoalProgress(11, 10).RemainingText); }
 
 public partial class GoalProgressTests { [Fact] public void Negative_contributions_have_zero_fraction() => Assert.Equal(0d, new GoalProgress(-5, 10).Fraction); }
+
+public partial class GoalProgressTests { [Fact] public void Negative_contributions_have_zero_raw_fraction() => Assert.Equal(0d, new GoalProgress(-5, 10).RawFraction); }
