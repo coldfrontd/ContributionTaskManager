@@ -3,7 +3,7 @@ using Xunit;
 
 namespace GitHubGoal.Core.Tests;
 
-public class GoalProgressTests
+public partial class GoalProgressTests
 {
     [Theory]
     [InlineData(0, 10, 0)]
