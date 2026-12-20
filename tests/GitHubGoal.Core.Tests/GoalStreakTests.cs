@@ -5,7 +5,7 @@ using Xunit;
 
 namespace GitHubGoal.Core.Tests;
 
-public sealed class GoalStreakTests
+public sealed partial class GoalStreakTests
 {
     private static readonly DateOnly Today = new(2026, 8, 24);
 
