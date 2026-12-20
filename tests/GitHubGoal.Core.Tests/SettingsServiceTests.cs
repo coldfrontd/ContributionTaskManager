@@ -182,3 +182,5 @@ public sealed partial class SettingsServiceTests
 public sealed partial class SettingsServiceTests { [Fact] public void New_settings_default_to_english() => Assert.Equal("en", new SettingsService(_path).Load().Language); }
 
 public sealed partial class SettingsServiceTests { [Fact] public void Unsupported_language_is_sanitized_to_english() { File.WriteAllText(_path, """{ "Language": "fr" }"""); Assert.Equal("en", new SettingsService(_path).Load().Language); } }
+
+public sealed partial class SettingsServiceTests { [Fact] public void Refresh_interval_is_capped_at_one_day() { File.WriteAllText(_path, """{ "RefreshIntervalMinutes": 99999 }"""); Assert.Equal(1440, new SettingsService(_path).Load().RefreshIntervalMinutes); } }
