@@ -184,3 +184,5 @@ public sealed partial class SettingsServiceTests { [Fact] public void New_settin
 public sealed partial class SettingsServiceTests { [Fact] public void Unsupported_language_is_sanitized_to_english() { File.WriteAllText(_path, """{ "Language": "fr" }"""); Assert.Equal("en", new SettingsService(_path).Load().Language); } }
 
 public sealed partial class SettingsServiceTests { [Fact] public void Refresh_interval_is_capped_at_one_day() { File.WriteAllText(_path, """{ "RefreshIntervalMinutes": 99999 }"""); Assert.Equal(1440, new SettingsService(_path).Load().RefreshIntervalMinutes); } }
+
+public sealed partial class SettingsServiceTests { [Fact] public void Unknown_cached_subscription_plan_falls_back_to_free() { File.WriteAllText(_path, """{ "CachedPlan": "Unlimited" }"""); Assert.Equal(SubscriptionPlan.Free, new SettingsService(_path).Load().CachedPlan); } }
